@@ -24,6 +24,15 @@ The WordPress admin for [pollora/adi](https://github.com/Pollora/adi): assign ta
 | Settings | Model tiers, providers per data sensitivity, retention, kill switch |
 | Evaluations | Quality and cost per model, routing suggestions |
 
+## Install
+
+Take `adi-trainer.zip` from a release. It carries its libraries under the `Pollora\AdiTrainer\Vendor` namespace, so that another plugin may carry other versions of them; `Pollora\Adi` keeps its name, being what you declare agents with. Two consequences:
+
+- agents are declared with `Adi::agent()` or `Adi::agents()->addClass()`: a discovery engine installed beside the plugin cannot drive the bundled one;
+- if another plugin bundles `pollora/adi` too, the copy loaded first serves both.
+
+`composer build:release` builds the same archive in `dist/`.
+
 ## Screens
 
 The AdiTrainer menu appears for whoever holds `adi_view`. A release ships it built; from a checkout, run `npm ci && npm run build`. A Composer install needs the same step.

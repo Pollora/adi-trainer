@@ -23,6 +23,8 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
+require_once __DIR__.'/autoload.php';
+
 // A release ships its libraries; a site managed with Composer already has them.
 if (is_file(__DIR__.'/vendor/autoload.php')) {
     require_once __DIR__.'/vendor/autoload.php';
