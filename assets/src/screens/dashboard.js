@@ -64,7 +64,7 @@ function Month( { site, can } ) {
 									'%s spent this month. No monthly budget is set.',
 									'adi-trainer'
 								),
-								money( budget.used )
+								money( site.month.spent_micros )
 						  )
 						: sprintf(
 								/* translators: 1: amount spent, 2: cap. */
@@ -72,9 +72,15 @@ function Month( { site, can } ) {
 									'%1$s spent this month, out of %2$s.',
 									'adi-trainer'
 								),
-								money( budget.used ),
+								money( site.month.spent_micros ),
 								money( site.month.cap_micros )
 						  ) }
+					{ site.month.reserved_micros > 0 &&
+						` ${ sprintf(
+							/* translators: %s: an amount. */
+							__( '%s is held for calls in progress.', 'adi-trainer' ),
+							money( site.month.reserved_micros )
+						) }` }
 				</p>
 				<Meter
 					share={ budget.share }
