@@ -4,5 +4,7 @@ import { App } from './app';
 const root = document.getElementById( 'adi-trainer-app' );
 
 if ( root ) {
-	createRoot( root ).render( <App /> );
+	createRoot( root ).render(
+		<App screen={ root.dataset.screen } can={ window.adiTrainer ?? {} } />
+	);
 }

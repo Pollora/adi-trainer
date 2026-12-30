@@ -7,6 +7,7 @@ namespace Pollora\AdiTrainer;
 use Pollora\Adi\Adi;
 use Pollora\Adi\AgentRegistry;
 use Pollora\Adi\Application\ApplyChangeset;
+use Pollora\Adi\Application\CancelRun;
 use Pollora\Adi\Application\DecideApproval;
 use Pollora\Adi\Application\ExecuteRun;
 use Pollora\Adi\Application\ObservedRunJournal;
@@ -130,6 +131,19 @@ final readonly class Runtime
     public function undo(): UndoRun
     {
         return new UndoRun($this->runs(), $this->journal(), $this->changesets(), new WpChangeReversal, new AgentAccount);
+    }
+
+    public function cancel(): CancelRun
+    {
+        return new CancelRun($this->runs(), $this->journal(), new AgentAccount);
+    }
+
+    /**
+     * What a site that redacts never shows.
+     */
+    public function redacted(): bool
+    {
+        return $this->configuration->retention()->redacted;
     }
 
     private function settlement(): SettleRun

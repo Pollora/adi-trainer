@@ -7,8 +7,8 @@ namespace Pollora\AdiTrainer;
 use Pollora\Adi\Domain\Access\Capability;
 
 /**
- * The page the screens live in. It only loads the application, which reads and
- * writes through adi/v1.
+ * The pages the screens live in. They only load the application, which reads and
+ * writes through adi/v1: a page shown to someone grants nothing.
  */
 final class Admin
 {
@@ -16,8 +16,8 @@ final class Admin
 
     private const string HANDLE = 'adi-trainer';
 
-    /** The suffix WordPress gives the page, to load the application nowhere else. */
-    private string $suffix = '';
+    /** @var array<string, string> The screen each page shows, by the suffix WordPress gives it. */
+    private array $screens = [];
 
     public function register(): void
     {
@@ -27,19 +27,26 @@ final class Admin
 
     private function menu(): void
     {
-        $this->suffix = (string) add_menu_page(
-            __('AdiTrainer', 'adi-trainer'),
-            __('AdiTrainer', 'adi-trainer'),
-            Capability::View->value,
-            self::PAGE,
-            $this->render(...),
-            'dashicons-superhero',
-        );
+        add_menu_page(__('AdiTrainer', 'adi-trainer'), __('AdiTrainer', 'adi-trainer'), Capability::View->value, self::PAGE, '', 'dashicons-superhero');
+
+        $this->page('overview', __('Overview', 'adi-trainer'), Capability::View);
+        $this->page('journal', __('Journal', 'adi-trainer'), Capability::View);
     }
 
-    private function render(): void
+    private function page(string $screen, string $title, Capability $capability): void
     {
-        printf('<div class="wrap"><h1>%s</h1><div id="adi-trainer-app">', esc_html__('AdiTrainer', 'adi-trainer'));
+        // The first page takes the slug of the menu, so that the menu opens it.
+        $slug = $screen === 'overview' ? self::PAGE : self::PAGE.'-'.$screen;
+        $suffix = add_submenu_page(self::PAGE, $title, $title, $capability->value, $slug, fn () => $this->render($screen, $title));
+
+        if (is_string($suffix)) {
+            $this->screens[$suffix] = $screen;
+        }
+    }
+
+    private function render(string $screen, string $title): void
+    {
+        printf('<div class="wrap"><h1>%s</h1><div id="adi-trainer-app" data-screen="%s">', esc_html($title), esc_attr($screen));
 
         if (! is_file($this->built('index.asset.php'))) {
             printf('<div class="notice notice-error"><p>%s</p></div>', esc_html__('The screens are not built: install the release archive, or run npm ci && npm run build in the plugin.', 'adi-trainer'));
@@ -50,15 +57,21 @@ final class Admin
 
     private function enqueue(string $suffix): void
     {
-        if ($suffix !== $this->suffix || ! is_file($this->built('index.asset.php'))) {
+        if (! isset($this->screens[$suffix]) || ! is_file($this->built('index.asset.php'))) {
             return;
         }
 
         /** @var array{dependencies: list<string>, version: string} $asset */
         $asset = require $this->built('index.asset.php');
+        $user = get_current_user_id();
 
         wp_enqueue_script(self::HANDLE, plugins_url('build/index.js', $this->root().'/adi-trainer.php'), $asset['dependencies'], $asset['version'], true);
         wp_set_script_translations(self::HANDLE, 'adi-trainer', $this->root().'/languages');
+        // To show only what can be done. The routes are what refuses the rest.
+        wp_add_inline_script(self::HANDLE, 'window.adiTrainer = '.wp_json_encode([
+            'approve' => user_can($user, Capability::Approve->value),
+            'runTasks' => user_can($user, Capability::RunTasks->value),
+        ]).';', 'before');
         wp_enqueue_style('wp-components');
     }
 

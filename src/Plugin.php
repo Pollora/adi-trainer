@@ -51,7 +51,7 @@ final class Plugin
 
         // Built with the API: the stores and the retention are not needed before.
         add_action('rest_api_init', static function () use ($runtime, $agents): void {
-            (new RestApi($agents, $runtime->runs(), $runtime->journal(), $runtime->approvals(), $runtime->changesets()))->register();
+            (new RestApi($agents, $runtime->runs(), $runtime->journal(), $runtime->approvals(), $runtime->changesets(), redacted: $runtime->redacted()))->register();
             (new RestActions(
                 $agents,
                 $runtime->runs(),
@@ -60,6 +60,7 @@ final class Plugin
                 decide: $runtime->decide(...),
                 apply: $runtime->apply(...),
                 undo: $runtime->undo(...),
+                cancel: $runtime->cancel(...),
             ))->register();
         }, 5);
     }

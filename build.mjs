@@ -9,6 +9,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const used = new Set( [ 'element' ] );
 
+// What WordPress registers as a script and exposes on `wp`. Anything else would
+// build, and be undefined in the browser.
+const provided = new Set( [ 'api-fetch', 'components', 'element', 'i18n' ] );
+
 const wordpress = {
 	name: 'wordpress-globals',
 	setup( build ) {
@@ -17,6 +21,16 @@ const wordpress = {
 			namespace: 'wp',
 		} ) );
 		build.onLoad( { filter: /.*/, namespace: 'wp' }, ( { path } ) => {
+			if ( ! provided.has( path ) ) {
+				return {
+					errors: [
+						{
+							text: `@wordpress/${ path } is not one WordPress is known to load.`,
+						},
+					],
+				};
+			}
+
 			used.add( path );
 			const name = path.replace( /-(\w)/g, ( _, letter ) =>
 				letter.toUpperCase()
