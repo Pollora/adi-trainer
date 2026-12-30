@@ -1,7 +1,5 @@
 import {
 	Button,
-	Card,
-	CardBody,
 	CheckboxControl,
 	Notice,
 	SelectControl,
@@ -11,7 +9,7 @@ import { useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
 import { money } from '../format';
-import { Answered, Failure } from '../parts';
+import { Answered, Failure, Panel } from '../parts';
 
 /** One key per task written, so that a double click starts one run. */
 const newKey = () =>
@@ -94,8 +92,8 @@ export function Task() {
 				const chosen = list.find( ( one ) => one.id === agent );
 
 				return (
-					<Card style={ { maxWidth: 720, marginTop: 12 } }>
-						<CardBody>
+					<Panel>
+						<div className="adit-form">
 							{ outcome?.error && <Failure>{ outcome.error }</Failure> }
 							{ outcome?.id && (
 								<Notice status="success" isDismissible={ false }>
@@ -107,6 +105,7 @@ export function Task() {
 									</a>
 								</Notice>
 							) }
+							<h2>{ __( '1. Choose who does it', 'adi-trainer' ) }</h2>
 							<SelectControl
 								__next40pxDefaultSize
 								label={ __( 'Agent', 'adi-trainer' ) }
@@ -123,19 +122,21 @@ export function Task() {
 								] }
 								onChange={ write( setAgent ) }
 							/>
+							<h2>{ __( '2. Say what it should work on', 'adi-trainer' ) }</h2>
 							<TextareaControl
 								label={ __( 'Task', 'adi-trainer' ) }
 								help={ __(
-									'The agent reads it as data on which to do its work.',
+									'Plain words are enough, for example the page to work on and what you expect. The agent keeps its own instructions.',
 									'adi-trainer'
 								) }
 								rows={ 6 }
 								value={ task }
 								onChange={ write( setTask ) }
 							/>
+							<h2>{ __( '3. Try it safely, or run it', 'adi-trainer' ) }</h2>
 							<CheckboxControl
 								label={ __(
-									'Dry run: propose the writes without making them',
+									'Try without changing anything: the agent proposes, you apply later if you want',
 									'adi-trainer'
 								) }
 								checked={ dryRun || !! chosen?.dry_run }
@@ -177,8 +178,8 @@ export function Task() {
 									{ __( 'Give the task', 'adi-trainer' ) }
 								</Button>
 							</p>
-						</CardBody>
-					</Card>
+						</div>
+					</Panel>
 				);
 			} }
 		</Answered>

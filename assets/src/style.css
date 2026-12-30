@@ -1,0 +1,520 @@
+/*
+ * The screens of AdiTrainer, in the colours of the admin colour scheme the person
+ * chose. Everything is scoped to .adit. Status colours stay the same in every
+ * scheme, and every status is also written in words.
+ */
+.adit {
+	--adit-accent: var(--wp-admin-theme-color, #3858e9);
+	--adit-accent-strong: var(--wp-admin-theme-color-darker-20, #183ad6);
+	--adit-accent-soft: color-mix(in srgb, var(--adit-accent) 8%, #fff);
+	--adit-accent-line: color-mix(in srgb, var(--adit-accent) 28%, #fff);
+	--adit-night: color-mix(in srgb, var(--adit-accent) 26%, #14141c);
+	--adit-night-text: color-mix(in srgb, var(--adit-accent) 12%, #fff);
+	--adit-ink: #1d1d24;
+	--adit-ink-2: #5b5b66;
+	--adit-line: #e2e2e8;
+	--adit-paper: #fff;
+	--adit-ok: #00703c;
+	--adit-ok-soft: #e3f4ea;
+	--adit-warn: #855200;
+	--adit-warn-soft: #fdf0d5;
+	--adit-bad: #b32d2e;
+	--adit-bad-soft: #fbe9e9;
+	--adit-radius: 14px;
+	max-width: 1120px;
+	color: var(--adit-ink);
+}
+
+.adit * {
+	box-sizing: border-box;
+}
+
+.adit-icon {
+	flex: none;
+}
+
+.adit a {
+	color: var(--adit-accent-strong);
+}
+
+/* Brand and screens */
+.adit-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	margin: 8px 0 24px;
+	padding: 12px 16px;
+	background: var(--adit-paper);
+	border: 1px solid var(--adit-line);
+	border-radius: var(--adit-radius);
+}
+
+.adit-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.adit-brand__mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 11px;
+	background: linear-gradient(135deg, var(--adit-accent), var(--adit-night));
+	color: #fff;
+}
+
+.adit-brand__name {
+	font-size: 18px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+.adit-brand__by {
+	color: var(--adit-ink-2);
+	font-size: 12px;
+}
+
+.adit-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.adit-nav a {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 8px 12px;
+	border-radius: 9px;
+	color: var(--adit-ink-2);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.adit-nav a:hover {
+	background: var(--adit-accent-soft);
+	color: var(--adit-accent-strong);
+}
+
+.adit-nav a[aria-current="page"] {
+	background: var(--adit-accent);
+	color: #fff;
+}
+
+.adit-title {
+	margin-bottom: 18px;
+}
+
+.adit .adit-title h1 {
+	margin: 0 0 4px;
+	padding: 0;
+	font-size: 26px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+.adit-title p {
+	max-width: 68ch;
+	margin: 0;
+	color: var(--adit-ink-2);
+	font-size: 14px;
+}
+
+/* Panels, ours and those of WordPress */
+.adit-panel,
+.adit .components-card {
+	background: var(--adit-paper);
+	border: 1px solid var(--adit-line);
+	border-radius: var(--adit-radius);
+	box-shadow: none;
+	margin-bottom: 18px;
+}
+
+.adit .components-card > div {
+	border-radius: inherit;
+}
+
+.adit-panel {
+	padding: 22px 24px;
+}
+
+.adit-panel--bad {
+	border-color: var(--adit-bad);
+}
+
+.adit-panel__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.adit .adit-panel h2,
+.adit h2 {
+	margin: 0 0 4px;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.adit-panel__head p {
+	max-width: 68ch;
+	margin: 0;
+	color: var(--adit-ink-2);
+}
+
+.adit .components-notice {
+	margin: 0 0 14px;
+	border-radius: 10px;
+}
+
+.adit .components-button.is-primary,
+.adit .components-button.is-secondary {
+	border-radius: 9px;
+}
+
+/* The month, at the top of a screen */
+.adit-hero {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	margin-bottom: 18px;
+	padding: 26px 30px;
+	border-radius: 18px;
+	background:
+		radial-gradient(520px 240px at 92% 0%, color-mix(in srgb, var(--adit-accent) 55%, transparent), transparent 70%),
+		var(--adit-night);
+	color: var(--adit-night-text);
+}
+
+.adit .adit-hero h2 {
+	margin: 0 0 6px;
+	color: #fff;
+	font-size: 24px;
+	line-height: 1.25;
+}
+
+.adit-hero p {
+	margin: 0;
+}
+
+.adit-hero__main {
+	flex: 1;
+	min-width: 260px;
+}
+
+.adit-hero .adit-meter {
+	margin: 14px 0 0;
+	background: rgba(255, 255, 255, 0.16);
+}
+
+.adit-hero .adit-meter--ok span {
+	background: #fff;
+}
+
+.adit-hero .adit-meter--warn span {
+	background: #ffc35a;
+}
+
+.adit-hero .adit-meter--bad span {
+	background: #ff8b8b;
+}
+
+.adit .adit-hero .components-button.is-primary {
+	background: #fff;
+	color: var(--adit-night);
+}
+
+/* Figures */
+.adit-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 14px;
+	margin-bottom: 18px;
+}
+
+.adit-stat {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	padding: 18px;
+	background: var(--adit-paper);
+	border: 1px solid var(--adit-line);
+	border-radius: var(--adit-radius);
+}
+
+.adit-stat__icon,
+.adit-empty__icon,
+.adit-step__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	background: var(--adit-accent-soft);
+	color: var(--adit-accent);
+}
+
+.adit-stat__label {
+	color: var(--adit-ink-2);
+	font-weight: 600;
+}
+
+.adit-stat__value {
+	font-size: 26px;
+	line-height: 1.15;
+}
+
+.adit-stat__more {
+	color: var(--adit-ink-2);
+}
+
+/* Badges and meters */
+.adit-badge {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: #eeeef2;
+	color: var(--adit-ink);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.adit-badge--ok {
+	background: var(--adit-ok-soft);
+	color: var(--adit-ok);
+}
+
+.adit-badge--warn {
+	background: var(--adit-warn-soft);
+	color: var(--adit-warn);
+}
+
+.adit-badge--bad {
+	background: var(--adit-bad-soft);
+	color: var(--adit-bad);
+}
+
+.adit-badge--accent {
+	background: var(--adit-accent-soft);
+	color: var(--adit-accent-strong);
+}
+
+.adit-meter {
+	height: 8px;
+	margin: 6px 0;
+	overflow: hidden;
+	border-radius: 999px;
+	background: #e9e9ee;
+}
+
+.adit-meter span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+}
+
+.adit-meter--ok span {
+	background: var(--adit-accent);
+}
+
+.adit-meter--warn span {
+	background: #d98300;
+}
+
+.adit-meter--bad span {
+	background: var(--adit-bad);
+}
+
+/* Nothing to show yet */
+.adit-empty {
+	padding: 28px 16px;
+	text-align: center;
+}
+
+.adit-empty__icon {
+	width: 52px;
+	height: 52px;
+	border-radius: 16px;
+}
+
+.adit-empty h3 {
+	margin: 12px 0 4px;
+	font-size: 16px;
+}
+
+.adit-empty p {
+	max-width: 56ch;
+	margin: 0 auto 10px;
+	color: var(--adit-ink-2);
+}
+
+/* Getting started */
+.adit-steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.adit-step {
+	display: flex;
+	gap: 14px;
+	margin: 0;
+	padding: 14px;
+	border: 1px solid transparent;
+	border-radius: 12px;
+}
+
+.adit-step + .adit-step {
+	margin-top: 4px;
+}
+
+.adit-step--next {
+	background: var(--adit-accent-soft);
+	border-color: var(--adit-accent-line);
+}
+
+.adit-step--done .adit-step__icon {
+	background: var(--adit-ok-soft);
+	color: var(--adit-ok);
+}
+
+.adit-step--next .adit-step__icon {
+	background: var(--adit-accent);
+	color: #fff;
+}
+
+.adit .adit-step h3 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 4px;
+	font-size: 14px;
+}
+
+.adit-step p {
+	max-width: 68ch;
+	margin: 0 0 8px;
+	color: var(--adit-ink-2);
+}
+
+.adit-step pre {
+	margin: 8px 0 0;
+	padding: 12px;
+	overflow: auto;
+	border-radius: 8px;
+	background: var(--adit-night);
+	color: var(--adit-night-text);
+	font-size: 12px;
+}
+
+.adit summary {
+	cursor: pointer;
+}
+
+/* Tables */
+.adit-scroll {
+	overflow-x: auto;
+}
+
+.adit .widefat {
+	border: 1px solid var(--adit-line);
+	border-radius: 10px;
+	border-spacing: 0;
+	overflow: hidden;
+	box-shadow: none;
+}
+
+.adit .widefat th,
+.adit .widefat td {
+	padding: 11px 14px;
+	vertical-align: top;
+}
+
+.adit .widefat thead th {
+	background: var(--adit-accent-soft);
+	font-weight: 700;
+}
+
+.adit .widefat tbody th {
+	width: 190px;
+	font-weight: 600;
+}
+
+.adit .widefat .components-base-control {
+	margin: 0;
+	min-width: 90px;
+}
+
+/* Forms */
+.adit-form {
+	max-width: 620px;
+}
+
+.adit-form > * {
+	margin-bottom: 14px;
+}
+
+.adit-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 14px;
+}
+
+.adit-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.adit-muted {
+	color: var(--adit-ink-2);
+}
+
+.adit-toast {
+	position: fixed;
+	right: 24px;
+	bottom: 24px;
+	z-index: 1000;
+}
+
+.adit-toast span {
+	display: inline-block;
+	padding: 10px 18px;
+	border-radius: 10px;
+	background: var(--adit-night);
+	color: #fff;
+	font-weight: 600;
+}
+
+@media (max-width: 782px) {
+	.adit-panel,
+	.adit-hero {
+		padding: 18px;
+	}
+
+	.adit-nav a {
+		padding: 8px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.adit * {
+		transition: none !important;
+	}
+}

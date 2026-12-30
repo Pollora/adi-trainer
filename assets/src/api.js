@@ -12,7 +12,9 @@ export function useRead( path ) {
 	useEffect( () => {
 		// An answer to a question that is no longer asked is dropped.
 		let asked = true;
-		setState( {} );
+		// Reading the same thing again keeps what is shown until the answer is
+		// there: the screen neither jumps nor loses what is being typed.
+		setState( ( before ) => ( before.path === path ? before : {} ) );
 
 		if ( path === null ) {
 			return;
@@ -29,14 +31,17 @@ export function useRead( path ) {
 					failure.message ??
 					String( failure.status ),
 			} ) )
-			.then( ( answer ) => asked && setState( answer ) );
+			.then( ( answer ) => asked && setState( { ...answer, path } ) );
 
 		return () => {
 			asked = false;
 		};
 	}, [ path, turn ] );
 
-	return { ...state, reload: useCallback( () => setTurn( ( n ) => n + 1 ), [] ) };
+	const reload = useCallback( () => setTurn( ( n ) => n + 1 ), [] );
+
+	// What answered another question is never given for this one.
+	return state.path === path ? { ...state, reload } : { reload };
 }
 
 export function post( path, data ) {

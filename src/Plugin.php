@@ -9,6 +9,7 @@ use Pollora\Adi\Infrastructure\WordPress\Capabilities;
 use Pollora\Adi\Infrastructure\WordPress\LedgerSchema;
 use Pollora\Adi\Infrastructure\WordPress\RestActions;
 use Pollora\Adi\Infrastructure\WordPress\RestApi;
+use Pollora\Adi\Infrastructure\WordPress\RestBudgets;
 use Pollora\Adi\Infrastructure\WordPress\RunCommand;
 use Pollora\Adi\Infrastructure\WordPress\RunScheduler;
 use Pollora\Adi\Infrastructure\WordPress\RunSchema;
@@ -47,13 +48,14 @@ final class Plugin
         (new AgentAccount)->register();
 
         self::scheduler($runtime)->register();
-        (new Admin)->register();
+        (new Admin(new Setup($runtime)))->register();
         (new Triggers($agents, $runtime->start(...)))->register();
         (new RunCommand($agents, $runtime->start(...)))->register();
 
         // Built with the API: the stores and the retention are not needed before.
         add_action('rest_api_init', static function () use ($runtime, $agents): void {
-            (new RestApi($agents, $runtime->runs(), $runtime->journal(), $runtime->approvals(), $runtime->changesets(), redacted: $runtime->redacted(), budgets: $runtime->budgets(), killSwitch: $runtime->killSwitch(), fourEyes: $runtime->fourEyes(), conversations: $runtime->conversations(), preview: $runtime->preview()))->register();
+            (new RestApi($agents, $runtime->runs(), $runtime->journal(), $runtime->approvals(), $runtime->changesets(), redacted: $runtime->redacted(), budgets: $runtime->budgets(), killSwitch: $runtime->killSwitch(), fourEyes: $runtime->fourEyes(), conversations: $runtime->conversations(), preview: $runtime->preview(), alertPercent: static fn (): int => $runtime->effectiveBudgets()->alertPercent()))->register();
+            (new RestBudgets($agents, $runtime->effectiveBudgets(...), $runtime->budgets(...), $runtime->changeBudgets(...), $runtime->models(...)))->register();
             (new RestActions(
                 $agents,
                 $runtime->runs(),

@@ -1,10 +1,11 @@
-import { Card, CardBody, CardHeader, Notice } from '@wordpress/components';
+import { Button } from '@wordpress/components';
 import { useMemo } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { useRead } from '../api';
 import { alerts, budgetUse, money, startOfDay } from '../format';
 import { statuses } from '../labels';
-import { Answered } from '../parts';
+import { Answered, Badge, Meter, Panel, Stat } from '../parts';
+import { Setup } from '../setup';
 
 function alertText( { kind, count, agent } ) {
 	const texts = {
@@ -14,6 +15,10 @@ function alertText( { kind, count, agent } ) {
 		timed_out: __( 'Runs timed out today: %d', 'adi-trainer' ),
 		site_budget: __(
 			'The budget of the month is nearly spent.',
+			'adi-trainer'
+		),
+		site_spent: __(
+			'The budget of the month is used up: no agent can work.',
 			'adi-trainer'
 		),
 		invalid: __( 'Agent %s is declared wrong.', 'adi-trainer' ),
@@ -27,14 +32,84 @@ function alertText( { kind, count, agent } ) {
 	return sprintf( texts[ kind ], count ?? agent ?? '' );
 }
 
-function Figure( { title, children } ) {
+/* Where each alert is dealt with. */
+function alertLink( { kind, agent } ) {
+	if ( agent ) {
+		return `admin.php?page=adi-trainer-agents#${ agent }`;
+	}
+
+	return kind === 'site_budget' || kind === 'site_spent'
+		? 'admin.php?page=adi-trainer-budgets'
+		: 'admin.php?page=adi-trainer-journal';
+}
+
+function headline( site ) {
+	if ( site.stopped ) {
+		return __( 'All agents are stopped', 'adi-trainer' );
+	}
+
+	if ( budgetUse( site.month ).share >= 1 ) {
+		return __(
+			'The budget of the month is used up: agents cannot work',
+			'adi-trainer'
+		);
+	}
+
+	return site.pending_approvals > 0
+		? __( 'Requests wait for your decision', 'adi-trainer' )
+		: __( 'Nothing waits for you', 'adi-trainer' );
+}
+
+function Month( { site, can } ) {
+	const budget = budgetUse( site.month, site.alert_percent );
+
 	return (
-		<Card style={ { minWidth: 220, flex: 1 } }>
-			<CardHeader>
-				<strong>{ title }</strong>
-			</CardHeader>
-			<CardBody>{ children }</CardBody>
-		</Card>
+		<section className="adit-hero">
+			<div className="adit-hero__main">
+				<h2>{ headline( site ) }</h2>
+				<p>
+					{ budget.share === null
+						? sprintf(
+								/* translators: %s: an amount. */
+								__(
+									'%s spent this month. No monthly budget is set.',
+									'adi-trainer'
+								),
+								money( site.month.spent_micros )
+						  )
+						: sprintf(
+								/* translators: 1: amount spent, 2: cap. */
+								__(
+									'%1$s spent this month, out of %2$s.',
+									'adi-trainer'
+								),
+								money( site.month.spent_micros ),
+								money( site.month.cap_micros )
+						  ) }
+					{ site.month.reserved_micros > 0 &&
+						` ${ sprintf(
+							/* translators: %s: an amount. */
+							__( '%s is held for calls in progress.', 'adi-trainer' ),
+							money( site.month.reserved_micros )
+						) }` }
+				</p>
+				<Meter
+					share={ budget.share }
+					near={ budget.near }
+					label={ __( 'Monthly budget used', 'adi-trainer' ) }
+				/>
+			</div>
+			{ can.manageBudgets && budget.share >= 1 && (
+				<Button variant="primary" href="admin.php?page=adi-trainer-budgets">
+					{ __( 'See the budget', 'adi-trainer' ) }
+				</Button>
+			) }
+			{ can.approve && site.pending_approvals > 0 && (
+				<Button variant="primary" href="admin.php?page=adi-trainer-approvals">
+					{ __( 'Read the requests', 'adi-trainer' ) }
+				</Button>
+			) }
+		</section>
 	);
 }
 
@@ -43,6 +118,7 @@ export function Dashboard( { can } ) {
 	const since = useMemo( () => startOfDay(), [] );
 	const status = useRead( `/status?since=${ encodeURIComponent( since ) }` );
 	const agents = useRead( '/agents' );
+	const ever = useRead( '/runs?per_page=1' );
 
 	return (
 		<Answered read={ status }>
@@ -52,92 +128,92 @@ export function Dashboard( { can } ) {
 						const today = Object.entries( site.runs ).filter(
 							( [ , count ] ) => count > 0
 						);
-						const budget = budgetUse( site.month );
+						const total = today.reduce( ( sum, [ , n ] ) => sum + n, 0 );
+						const found = alerts( site, list );
+						const active = list.filter(
+							( agent ) =>
+								agent.valid && agent.settings.enabled && ! agent.stopped
+						).length;
 
 						return (
 							<>
-								{ alerts( site, list ).map( ( alert, index ) => (
-									<Notice
-										key={ index }
-										status={
-											alert.kind === 'stopped' ? 'error' : 'warning'
-										}
-										isDismissible={ false }
-									>
-										{ alertText( alert ) }
-									</Notice>
-								) ) }
-								<div
-									style={ {
-										display: 'flex',
-										flexWrap: 'wrap',
-										gap: 12,
-										marginTop: 12,
-									} }
-								>
-									<Figure title={ __( 'Runs today', 'adi-trainer' ) }>
-										{ today.length === 0 ? (
-											<p>{ __( 'None yet.', 'adi-trainer' ) }</p>
-										) : (
-											<ul>
-												{ today.map( ( [ state, count ] ) => (
-													<li key={ state }>
-														{ `${ statuses()[ state ] }: ${ count }` }
-													</li>
-												) ) }
-											</ul>
-										) }
-										<a href="admin.php?page=adi-trainer-journal">
-											{ __( 'Open the journal', 'adi-trainer' ) }
-										</a>
-									</Figure>
-									<Figure
-										title={ __( 'Pending approvals', 'adi-trainer' ) }
-									>
-										<p style={ { fontSize: 32, margin: 0 } }>
-											{ site.pending_approvals }
-										</p>
-									</Figure>
-									<Figure
-										title={ __( 'Budget of the month', 'adi-trainer' ) }
-									>
-										<p>
-											{ budget.share === null
-												? sprintf(
-														/* translators: %s: an amount. */
-														__( '%s spent, no cap', 'adi-trainer' ),
-														money( budget.used )
-												  )
-												: sprintf(
-														/* translators: 1: amount spent, 2: cap. */
-														__( '%1$s of %2$s', 'adi-trainer' ),
-														money( budget.used ),
-														money( site.month.cap_micros )
-												  ) }
-										</p>
-										{ budget.share !== null && (
-											<progress
-												max={ 1 }
-												value={ Math.min( 1, budget.share ) }
-											/>
-										) }
-									</Figure>
-									<Figure title={ __( 'Kill switch', 'adi-trainer' ) }>
-										<p>
-											{ site.stopped
-												? __( 'On: nothing runs.', 'adi-trainer' )
-												: __( 'Off.', 'adi-trainer' ) }
-										</p>
-									</Figure>
-								</div>
-								{ can.approve && site.pending_approvals > 0 && (
-									<p>
-										{ __(
-											'Requests wait for your decision.',
-											'adi-trainer'
-										) }
-									</p>
+								<Month site={ site } can={ can } />
+								{ can.setup && can.manageAgents && ever.data && (
+									<Setup
+										setup={ can.setup }
+										status={ site }
+										list={ list }
+										hasRun={ ever.data.length > 0 }
+										can={ can }
+									/>
 								) }
+								{ found.length > 0 && (
+									<Panel title={ __( 'To look at', 'adi-trainer' ) }>
+										<ul>
+											{ found.map( ( alert, index ) => (
+												<li key={ index }>
+													<Badge
+														tone={
+															alert.kind === 'stopped' ||
+															alert.kind === 'site_spent' ||
+															alert.kind === 'invalid'
+																? 'bad'
+																: 'warn'
+														}
+													>
+														{ __( 'Alert', 'adi-trainer' ) }
+													</Badge>{ ' ' }
+													<a href={ alertLink( alert ) }>
+														{ alertText( alert ) }
+													</a>
+												</li>
+											) ) }
+										</ul>
+									</Panel>
+								) }
+								<div className="adit-stats">
+									<Stat
+										icon="approve"
+										label={ __( 'Pending approvals', 'adi-trainer' ) }
+										value={ site.pending_approvals }
+									/>
+									<Stat
+										icon="journal"
+										label={ __( 'Runs today', 'adi-trainer' ) }
+										value={ total }
+									>
+										{ today.length === 0
+											? __( 'None yet.', 'adi-trainer' )
+											: today
+													.map(
+														( [ state, count ] ) =>
+															`${ statuses()[ state ] }: ${ count }`
+													)
+													.join( ' · ' ) }
+									</Stat>
+									<Stat
+										icon="agent"
+										label={ __( 'Active agents', 'adi-trainer' ) }
+										value={ active }
+									>
+										<a href="admin.php?page=adi-trainer-agents">
+											{ __( 'See the agents', 'adi-trainer' ) }
+										</a>
+									</Stat>
+									<Stat
+										icon="stop"
+										label={ __( 'Emergency stop', 'adi-trainer' ) }
+										value={
+											site.stopped
+												? __( 'On', 'adi-trainer' )
+												: __( 'Off', 'adi-trainer' )
+										}
+									>
+										{ site.stopped
+											? __( 'Nothing runs.', 'adi-trainer' )
+											: __( 'Agents may work.', 'adi-trainer' ) }
+									</Stat>
+								</div>
 							</>
 						);
 					} }

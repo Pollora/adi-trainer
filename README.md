@@ -14,7 +14,7 @@ The WordPress admin for [pollora/adi](https://github.com/Pollora/adi): assign ta
 
 | Screen | What it shows |
 | --- | --- |
-| Dashboard | Today's runs, pending approvals, budget use, alerts, kill switch |
+| Dashboard | Getting started guide, today's runs, pending approvals, budget use, alerts, emergency stop |
 | Agents | Agents from code and from the admin, their state, last run and monthly cost |
 | Assign a task | An agent, a request, a cost estimate, an optional dry-run |
 | Approvals | Pending changes with their diff, the agent's justification, Approve, Refuse or Edit |
@@ -38,6 +38,8 @@ Take `adi-trainer.zip` from a release. It carries its libraries under the `Pollo
 The AdiTrainer menu appears for whoever holds `adi_view`. A release ships it built; from a checkout, run `npm ci && npm run build`. A Composer install needs the same step.
 
 ## Settings
+
+The Budgets screen sets the monthly budget of the site, the warning level and the price of each model; what a filter sets wins and is shown as set in code. The screens take the colours of the admin colour scheme of each person.
 
 Until a settings screen exists, a site chooses its models with filters. The plugin names none: with no model and price, a run fails and says why.
 

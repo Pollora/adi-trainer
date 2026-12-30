@@ -1,7 +1,5 @@
 import {
 	Button,
-	Card,
-	CardBody,
 	SelectControl,
 	TextControl,
 } from '@wordpress/components';
@@ -10,7 +8,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { useRead } from '../api';
 import { money, runsQuery } from '../format';
 import { statuses } from '../labels';
-import { Answered } from '../parts';
+import { Answered, Empty, Panel } from '../parts';
 import { Run } from './run';
 
 /** The run named after the #, so that a run has an address. */
@@ -69,14 +67,8 @@ export function Journal( { can } ) {
 
 	return (
 		<>
-			<div
-				style={ {
-					display: 'flex',
-					flexWrap: 'wrap',
-					gap: 12,
-					margin: '12px 0',
-				} }
-			>
+			<Panel title={ __( 'Search', 'adi-trainer' ) }>
+				<div className="adit-row">
 				{ choice(
 					'agent',
 					__( 'Agent', 'adi-trainer' ),
@@ -103,14 +95,17 @@ export function Journal( { can } ) {
 				{ can.approve &&
 					field( 'object_id', __( 'Object id', 'adi-trainer' ) ) }
 			</div>
+			</Panel>
 			<Answered read={ runs }>
 				{ ( list ) => (
-					<Card>
-						<CardBody>
+					<Panel>
 							{ list.length === 0 ? (
-								<p>{ __( 'No run matches.', 'adi-trainer' ) }</p>
+								<Empty
+									icon="journal"
+									title={ __( 'No run matches.', 'adi-trainer' ) }
+								/>
 							) : (
-								<table className="widefat striped">
+								<div className="adit-scroll"><table className="widefat striped">
 									<thead>
 										<tr>
 											<th>{ __( 'Queued', 'adi-trainer' ) }</th>
@@ -135,7 +130,7 @@ export function Journal( { can } ) {
 													{ statuses()[ run.status ] }
 													{ run.dry_run &&
 														` (${ __(
-															'dry run',
+															'proposals only',
 															'adi-trainer'
 														) })` }
 												</td>
@@ -144,7 +139,7 @@ export function Journal( { can } ) {
 											</tr>
 										) ) }
 									</tbody>
-								</table>
+								</table></div>
 							) }
 							{ runs.pages > 1 && (
 								<p>
@@ -170,8 +165,7 @@ export function Journal( { can } ) {
 									</Button>
 								</p>
 							) }
-						</CardBody>
-					</Card>
+					</Panel>
 				) }
 			</Answered>
 		</>

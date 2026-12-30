@@ -19,6 +19,11 @@ final class Admin
     /** @var array<string, string> The screen each page shows, by the suffix WordPress gives it. */
     private array $screens = [];
 
+    /** @var list<array{screen: string, title: string, url: string}> The pages this person may open. */
+    private array $pages = [];
+
+    public function __construct(private readonly Setup $setup) {}
+
     public function register(): void
     {
         add_action('admin_menu', $this->menu(...));
@@ -34,6 +39,7 @@ final class Admin
         $this->page('task', __('Assign a task', 'adi-trainer'), Capability::RunTasks);
         $this->page('approvals', __('Approvals', 'adi-trainer'), Capability::Approve);
         $this->page('journal', __('Journal', 'adi-trainer'), Capability::View);
+        $this->page('budgets', __('Budgets', 'adi-trainer'), Capability::ManageBudgets);
     }
 
     private function page(string $screen, string $title, Capability $capability): void
@@ -42,6 +48,10 @@ final class Admin
         $slug = $screen === 'dashboard' ? self::PAGE : self::PAGE.'-'.$screen;
         $suffix = add_submenu_page(self::PAGE, $title, $title, $capability->value, $slug, fn () => $this->render($screen, $title));
 
+        if (current_user_can($capability->value)) {
+            $this->pages[] = ['screen' => $screen, 'title' => $title, 'url' => admin_url('admin.php?page='.$slug)];
+        }
+
         if (is_string($suffix)) {
             $this->screens[$suffix] = $screen;
         }
@@ -49,13 +59,14 @@ final class Admin
 
     private function render(string $screen, string $title): void
     {
-        printf('<div class="wrap"><h1>%s</h1><div id="adi-trainer-app" data-screen="%s">', esc_html($title), esc_attr($screen));
+        // Notices of WordPress and of other plugins go above the application, not inside it.
+        echo '<div class="wrap adit"><hr class="wp-header-end">';
 
         if (! is_file($this->built('index.asset.php'))) {
-            printf('<div class="notice notice-error"><p>%s</p></div>', esc_html__('The screens are not built: install the release archive, or run npm ci && npm run build in the plugin.', 'adi-trainer'));
+            printf('<h1>%s</h1><div class="notice notice-error inline"><p>%s</p></div>', esc_html($title), esc_html__('The screens are not built: install the release archive, or run npm ci && npm run build in the plugin.', 'adi-trainer'));
         }
 
-        echo '</div></div>';
+        printf('<div id="adi-trainer-app" data-screen="%s"></div></div>', esc_attr($screen));
     }
 
     private function enqueue(string $suffix): void
@@ -77,8 +88,12 @@ final class Admin
             'manageAgents' => user_can($user, Capability::ManageAgents->value),
             'manageBudgets' => user_can($user, Capability::ManageBudgets->value),
             'schedules' => array_map(static fn (array $schedule): string => $schedule['display'], wp_get_schedules()),
+            'pages' => $this->pages,
+            'alertPercent' => $this->setup->alertPercent(),
+            // Read only where the getting started guide is shown.
+            'setup' => $this->screens[$suffix] === 'dashboard' && user_can($user, Capability::ManageAgents->value) ? $this->setup->state() : null,
         ]).';', 'before');
-        wp_enqueue_style('wp-components');
+        wp_enqueue_style(self::HANDLE, plugins_url('build/index.css', $this->root().'/adi-trainer.php'), ['wp-components'], $asset['version']);
     }
 
     /** The directory of the plugin. */

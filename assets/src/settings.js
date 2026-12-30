@@ -1,7 +1,5 @@
 import {
 	Button,
-	Card,
-	CardBody,
 	CheckboxControl,
 	Notice,
 	SelectControl,
@@ -11,7 +9,7 @@ import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { post } from './api';
 import { settingsChanges, settingsForm } from './format';
-import { Failure } from './parts';
+import { Failure, Panel } from './parts';
 
 /* A field the code keeps, or this person may not change, is shown and disabled. */
 export function Settings( { agent, can, reload } ) {
@@ -63,9 +61,14 @@ export function Settings( { agent, can, reload } ) {
 	];
 
 	return (
-		<Card style={ { maxWidth: 720, marginTop: 12 } }>
-			<CardBody>
-				<h3>{ __( 'Settings', 'adi-trainer' ) }</h3>
+		<Panel
+			title={ __( 'Settings', 'adi-trainer' ) }
+			intro={ __(
+				'What you may change on this agent. The rest is decided by the code.',
+				'adi-trainer'
+			) }
+		>
+			<div className="adit-form">
 				{ error && <Failure>{ error }</Failure> }
 				<CheckboxControl
 					__nextHasNoMarginBottom
@@ -156,8 +159,8 @@ export function Settings( { agent, can, reload } ) {
 						</Button>
 					) }
 				</p>
-			</CardBody>
-		</Card>
+			</div>
+		</Panel>
 	);
 }
 

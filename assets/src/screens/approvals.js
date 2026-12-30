@@ -10,7 +10,7 @@ import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
 import { Changes, long } from '../changes';
-import { Answered, Failure } from '../parts';
+import { Answered, Empty, Failure, Panel } from '../parts';
 import { Edit } from '../edit';
 
 const runLink = ( id ) => `admin.php?page=adi-trainer-journal#${ id }`;
@@ -20,7 +20,7 @@ function Request( { request, busy, decide } ) {
 	const [ editing, setEditing ] = useState( false );
 
 	return (
-		<Card style={ { marginTop: 12 } }>
+		<Card>
 			<CardHeader>
 				<strong>{ `${ request.agent } — ${ request.ability }` }</strong>
 				<span>
@@ -125,7 +125,7 @@ function Proposal( { run, busy, decide } ) {
 	const changes = useRead( opened ? `/runs/${ run.id }/changes` : null );
 
 	return (
-		<Card style={ { marginTop: 12 } }>
+		<Card>
 			<CardHeader>
 				<strong>{ run.agent }</strong>
 				<a href={ runLink( run.id ) }>
@@ -199,7 +199,19 @@ export function Approvals() {
 			<Answered read={ requests }>
 				{ ( list ) =>
 					list.length === 0 ? (
-						<p>{ __( 'Nothing waits.', 'adi-trainer' ) }</p>
+						<Panel>
+							<Empty
+								icon="approve"
+								title={ __( 'Nothing waits.', 'adi-trainer' ) }
+							>
+								<p>
+									{ __(
+										'When an agent wants to do something sensitive, the request appears here and waits for you.',
+										'adi-trainer'
+									) }
+								</p>
+							</Empty>
+						</Panel>
 					) : (
 						list.map( ( request ) => (
 							<Request
@@ -212,11 +224,23 @@ export function Approvals() {
 					)
 				}
 			</Answered>
-			<h2>{ __( 'Proposed by dry runs', 'adi-trainer' ) }</h2>
+			<h2>{ __( 'Proposed, not yet written', 'adi-trainer' ) }</h2>
 			<Answered read={ proposals }>
 				{ ( list ) =>
 					list.length === 0 ? (
-						<p>{ __( 'Nothing is proposed.', 'adi-trainer' ) }</p>
+						<Panel>
+							<Empty
+								icon="task"
+								title={ __( 'Nothing is proposed.', 'adi-trainer' ) }
+							>
+								<p>
+									{ __(
+										'A task given “without changing anything” leaves its proposals here, for you to apply or ignore.',
+										'adi-trainer'
+									) }
+								</p>
+							</Empty>
+						</Panel>
 					) : (
 						list.map( ( run ) => (
 							<Proposal
