@@ -65,6 +65,7 @@ final class Plugin
                 cancel: $runtime->cancel(...),
                 estimate: $runtime->estimate(...),
                 settings: $runtime->changeSettings(...),
+                preview: $runtime->previewEdit(...),
             ))->register();
         }, 5);
     }

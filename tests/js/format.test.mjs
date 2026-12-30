@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+	argumentsFrom,
 	settingsChanges,
 	settingsForm,
 	micros,
@@ -95,4 +96,10 @@ test( 'only what was changed is sent', () => {
 	);
 	assert.equal( settingsChanges( now, { ...form, run: '-1' } ), null );
 	assert.equal( micros( '1e9' ), undefined );
+} );
+
+test( 'edited arguments must be an object', () => {
+	assert.deepEqual( argumentsFrom( '{"id":1}' ), { id: 1 } );
+	assert.equal( argumentsFrom( '[1]' ), null );
+	assert.equal( argumentsFrom( '{"id":' ), null );
 } );

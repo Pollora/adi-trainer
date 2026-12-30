@@ -11,11 +11,13 @@ import { __, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
 import { Changes, long } from '../changes';
 import { Answered, Failure } from '../parts';
+import { Edit } from '../edit';
 
 const runLink = ( id ) => `admin.php?page=adi-trainer-journal#${ id }`;
 
 function Request( { request, busy, decide } ) {
 	const [ comment, setComment ] = useState( '' );
+	const [ editing, setEditing ] = useState( false );
 
 	return (
 		<Card style={ { marginTop: 12 } }>
@@ -77,12 +79,21 @@ function Request( { request, busy, decide } ) {
 				<p>
 					<Button
 						variant="primary"
-						disabled={ busy || ! request.may_approve }
+						disabled={ busy || editing || ! request.may_approve }
 						onClick={ () =>
 							decide( `/approvals/${ request.id }/approve`, { comment } )
 						}
 					>
 						{ __( 'Approve', 'adi-trainer' ) }
+					</Button>{ ' ' }
+					<Button
+						variant="secondary"
+						disabled={ busy || ! request.may_approve }
+						onClick={ () => setEditing( ! editing ) }
+					>
+						{ editing
+							? __( 'Leave as asked', 'adi-trainer' )
+							: __( 'Edit', 'adi-trainer' ) }
 					</Button>{ ' ' }
 					<Button
 						variant="secondary"
@@ -95,6 +106,14 @@ function Request( { request, busy, decide } ) {
 						{ __( 'Refuse', 'adi-trainer' ) }
 					</Button>
 				</p>
+				{ editing && (
+					<Edit
+						request={ request }
+						comment={ comment }
+						busy={ busy }
+						decide={ decide }
+					/>
+				) }
 			</CardBody>
 		</Card>
 	);
