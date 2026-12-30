@@ -8,6 +8,7 @@ use Pollora\Adi\Adi;
 use Pollora\Adi\AgentRegistry;
 use Pollora\Adi\Application\ApplyChangeset;
 use Pollora\Adi\Application\CancelRun;
+use Pollora\Adi\Application\ChangeSettings;
 use Pollora\Adi\Application\DecideApproval;
 use Pollora\Adi\Application\EstimateTask;
 use Pollora\Adi\Application\ExecuteRun;
@@ -33,6 +34,7 @@ use Pollora\Adi\Infrastructure\WordPress\WpdbKillSwitch;
 use Pollora\Adi\Infrastructure\WordPress\WpdbRunContent;
 use Pollora\Adi\Infrastructure\WordPress\WpdbRunJournal;
 use Pollora\Adi\Infrastructure\WordPress\WpdbRunStore;
+use Pollora\Adi\Infrastructure\WordPress\WpdbSettingsStore;
 use wpdb;
 
 /**
@@ -162,6 +164,16 @@ final readonly class Runtime
     public function preview(): AbilityToolGateway
     {
         return $this->tools();
+    }
+
+    public function settings(): WpdbSettingsStore
+    {
+        return new WpdbSettingsStore($this->database);
+    }
+
+    public function changeSettings(): ChangeSettings
+    {
+        return new ChangeSettings($this->agents(), $this->settings());
     }
 
     public function cancel(): CancelRun

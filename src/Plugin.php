@@ -37,6 +37,8 @@ final class Plugin
         $configuration = new Configuration;
         $runtime = new Runtime($wpdb, $configuration);
         $agents = $runtime->agents();
+        // Before anything reads an agent: what the admin changed applies everywhere.
+        $agents->useSettings($runtime->settings());
 
         // An update does not fire activation. Each does nothing once up to date.
         (new RunSchema($wpdb))->install();
@@ -62,6 +64,7 @@ final class Plugin
                 undo: $runtime->undo(...),
                 cancel: $runtime->cancel(...),
                 estimate: $runtime->estimate(...),
+                settings: $runtime->changeSettings(...),
             ))->register();
         }, 5);
     }

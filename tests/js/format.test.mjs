@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+	settingsChanges,
+	settingsForm,
+	micros,
 	alerts,
 	asText,
 	budgetUse,
@@ -70,4 +73,26 @@ test( 'alerts name what deserves a look, and nothing else', () => {
 			{ kind: 'invalid', agent: 'b' },
 		]
 	);
+} );
+
+test( 'only what was changed is sent', () => {
+	const now = {
+		enabled: true,
+		schedule: 'daily',
+		approval: 'minimum',
+		run_micros: 1500000,
+		month_micros: null,
+	};
+	const form = settingsForm( now );
+
+	assert.deepEqual( settingsChanges( now, form ), {} );
+	assert.deepEqual(
+		settingsChanges( now, { ...form, enabled: false, month: '20,5' } ),
+		{
+			enabled: false,
+			budget: { run_micros: 1500000, month_micros: 20500000 },
+		}
+	);
+	assert.equal( settingsChanges( now, { ...form, run: '-1' } ), null );
+	assert.equal( micros( '1e9' ), undefined );
 } );
