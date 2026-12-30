@@ -1,11 +1,10 @@
-import { Card, CardBody } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { useRead } from '../api';
 import { budgetUse, money } from '../format';
 import { Repair, Settings } from '../settings';
 import { statuses } from '../labels';
-import { Answered } from '../parts';
+import { Answered, Badge, Empty, Meter, Panel } from '../parts';
 
 function state( agent ) {
 	if ( ! agent.valid ) {
@@ -19,6 +18,20 @@ function state( agent ) {
 	return agent.stopped
 		? __( 'Stopped', 'adi-trainer' )
 		: __( 'Active', 'adi-trainer' );
+}
+
+function StateBadge( { agent } ) {
+	let tone = 'ok';
+
+	if ( ! agent.valid ) {
+		tone = 'bad';
+	} else if ( ! agent.settings.enabled ) {
+		tone = 'quiet';
+	} else if ( agent.stopped ) {
+		tone = 'warn';
+	}
+
+	return <Badge tone={ tone }>{ state( agent ) }</Badge>;
 }
 
 function month( agent ) {
@@ -54,7 +67,7 @@ function lastRun( run ) {
 
 function Detail( { agent, can, reload } ) {
 	const rows = [
-		[ __( 'State', 'adi-trainer' ), state( agent ) ],
+		[ __( 'State', 'adi-trainer' ), <StateBadge key="state" agent={ agent } /> ],
 		[ __( 'Origin', 'adi-trainer' ), __( 'Code', 'adi-trainer' ) ],
 		[ __( 'Abilities', 'adi-trainer' ), agent.abilities?.join( ', ' ) ],
 		[
@@ -78,10 +91,9 @@ function Detail( { agent, can, reload } ) {
 			<p>
 				<a href="#agents">{ __( '← All agents', 'adi-trainer' ) }</a>
 			</p>
-			<Card>
-				<CardBody>
-					<h2>{ agent.label || agent.id }</h2>
-					<table className="widefat striped">
+			<Panel title={ agent.label || agent.id }>
+				<div className="adit-scroll">
+					<table className="widefat">
 						<tbody>
 							{ rows.map( ( [ name, value ] ) => (
 								<tr key={ name }>
@@ -91,8 +103,8 @@ function Detail( { agent, can, reload } ) {
 							) ) }
 						</tbody>
 					</table>
-				</CardBody>
-			</Card>
+				</div>
+			</Panel>
 			{ agent.settings && (
 				<Settings
 					key={ JSON.stringify( agent.settings ) }
@@ -131,34 +143,43 @@ export function Agents( { can } ) {
 				}
 
 				return list.length === 0 ? (
-					<p>{ __( 'No agent is declared yet.', 'adi-trainer' ) }</p>
+					<Panel>
+						<Empty icon="agent" title={ __( 'No agent yet', 'adi-trainer' ) }>
+							<p>
+								{ __(
+									'An agent is an assistant with one job. For now a developer declares it in code: the dashboard shows how.',
+									'adi-trainer'
+								) }
+							</p>
+						</Empty>
+					</Panel>
 				) : (
-					<table className="widefat striped" style={ { marginTop: 12 } }>
-						<thead>
-							<tr>
-								<th>{ __( 'Agent', 'adi-trainer' ) }</th>
-								<th>{ __( 'Origin', 'adi-trainer' ) }</th>
-								<th>{ __( 'State', 'adi-trainer' ) }</th>
-								<th>{ __( 'Last run', 'adi-trainer' ) }</th>
-								<th>{ __( 'Spent this month', 'adi-trainer' ) }</th>
-							</tr>
-						</thead>
-						<tbody>
-							{ list.map( ( one ) => (
-								<tr key={ one.id }>
-									<td>
-										<a href={ `#${ one.id }` }>
-											{ one.label || one.id }
-										</a>
-									</td>
-									<td>{ __( 'Code', 'adi-trainer' ) }</td>
-									<td>{ state( one ) }</td>
-									<td>{ one.valid ? lastRun( one.last_run ) : '—' }</td>
-									<td>{ month( one ) || '—' }</td>
-								</tr>
-							) ) }
-						</tbody>
-					</table>
+					<div className="adit-stats">
+						{ list.map( ( one ) => (
+							<div className="adit-stat" key={ one.id }>
+								<StateBadge agent={ one } />
+								<strong>
+									<a href={ `#${ one.id }` }>{ one.label || one.id }</a>
+								</strong>
+								<span className="adit-stat__more">
+									{ __( 'Last run:', 'adi-trainer' ) }{ ' ' }
+									{ one.valid ? lastRun( one.last_run ) : '—' }
+								</span>
+								<span className="adit-stat__more">
+									{ __( 'Spent this month:', 'adi-trainer' ) }{ ' ' }
+									{ month( one ) || '—' }
+								</span>
+								{ one.month && (
+									<div style={ { width: '100%' } }>
+										<Meter
+											{ ...budgetUse( one.month ) }
+											label={ one.label || one.id }
+										/>
+									</div>
+								) }
+							</div>
+						) ) }
+					</div>
 				);
 			} }
 		</Answered>

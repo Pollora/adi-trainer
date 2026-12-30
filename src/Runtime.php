@@ -8,8 +8,10 @@ use Pollora\Adi\Adi;
 use Pollora\Adi\AgentRegistry;
 use Pollora\Adi\Application\ApplyChangeset;
 use Pollora\Adi\Application\CancelRun;
+use Pollora\Adi\Application\ChangeBudgets;
 use Pollora\Adi\Application\ChangeSettings;
 use Pollora\Adi\Application\DecideApproval;
+use Pollora\Adi\Application\EffectiveBudgets;
 use Pollora\Adi\Application\EstimateTask;
 use Pollora\Adi\Application\ExecuteRun;
 use Pollora\Adi\Application\ObservedRunJournal;
@@ -29,6 +31,7 @@ use Pollora\Adi\Infrastructure\WordPress\WordPressDispatcher;
 use Pollora\Adi\Infrastructure\WordPress\WpChangeReversal;
 use Pollora\Adi\Infrastructure\WordPress\WpdbApprovalStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetLedger;
+use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetSettingsStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbChangesetStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbConversationStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbKillSwitch;
@@ -96,7 +99,7 @@ final readonly class Runtime
             new AiClientModelGateway,
             $this->tools(),
             $this->budgets(),
-            $this->configuration->prices(),
+            $this->effectiveBudgets(),
             new WpdbKillSwitch($this->database),
             $this->approvals(),
         );
@@ -139,7 +142,28 @@ final readonly class Runtime
 
     public function budgets(): WpdbBudgetLedger
     {
-        return new WpdbBudgetLedger($this->database, $this->configuration->siteBudget());
+        return new WpdbBudgetLedger($this->database, $this->effectiveBudgets()->siteCap());
+    }
+
+    /**
+     * The caps and prices that apply: the filters of the site, then what the admin saved.
+     */
+    public function effectiveBudgets(): EffectiveBudgets
+    {
+        return new EffectiveBudgets($this->budgetSettings(), $this->configuration->prices(), $this->configuration->siteBudget());
+    }
+
+    public function changeBudgets(): ChangeBudgets
+    {
+        return new ChangeBudgets($this->effectiveBudgets(), $this->budgetSettings());
+    }
+
+    /**
+     * @return list<string> The models the site routes to.
+     */
+    public function models(): array
+    {
+        return $this->configuration->router()->models();
     }
 
     public function killSwitch(): WpdbKillSwitch
@@ -149,7 +173,7 @@ final readonly class Runtime
 
     public function estimate(): EstimateTask
     {
-        return new EstimateTask($this->agents(), $this->configuration->router(), $this->configuration->prices(), $this->tools(), $this->runs());
+        return new EstimateTask($this->agents(), $this->configuration->router(), $this->effectiveBudgets(), $this->tools(), $this->runs());
     }
 
     public function fourEyes(): bool
@@ -193,6 +217,11 @@ final readonly class Runtime
     public function redacted(): bool
     {
         return $this->configuration->retention()->redacted;
+    }
+
+    private function budgetSettings(): WpdbBudgetSettingsStore
+    {
+        return new WpdbBudgetSettingsStore($this->database);
     }
 
     private function settlement(): SettleRun

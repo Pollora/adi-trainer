@@ -1,7 +1,5 @@
 import {
 	Button,
-	Card,
-	CardBody,
 	CheckboxControl,
 	Notice,
 	SelectControl,
@@ -11,7 +9,7 @@ import { useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
 import { money } from '../format';
-import { Answered, Failure } from '../parts';
+import { Answered, Failure, Panel } from '../parts';
 
 /** One key per task written, so that a double click starts one run. */
 const newKey = () =>
@@ -94,8 +92,8 @@ export function Task() {
 				const chosen = list.find( ( one ) => one.id === agent );
 
 				return (
-					<Card style={ { maxWidth: 720, marginTop: 12 } }>
-						<CardBody>
+					<Panel>
+						<div className="adit-form">
 							{ outcome?.error && <Failure>{ outcome.error }</Failure> }
 							{ outcome?.id && (
 								<Notice status="success" isDismissible={ false }>
@@ -135,7 +133,7 @@ export function Task() {
 							/>
 							<CheckboxControl
 								label={ __(
-									'Dry run: propose the writes without making them',
+									'Try without changing anything: the agent proposes, you apply later if you want',
 									'adi-trainer'
 								) }
 								checked={ dryRun || !! chosen?.dry_run }
@@ -177,8 +175,8 @@ export function Task() {
 									{ __( 'Give the task', 'adi-trainer' ) }
 								</Button>
 							</p>
-						</CardBody>
-					</Card>
+						</div>
+					</Panel>
 				);
 			} }
 		</Answered>

@@ -55,6 +55,7 @@ await esbuild.build( {
 
 const version = createHash( 'sha256' )
 	.update( readFileSync( 'build/index.js' ) )
+	.update( readFileSync( 'build/index.css' ) )
 	.digest( 'hex' )
 	.slice( 0, 20 );
 const dependencies = [ ...used ]

@@ -1,6 +1,10 @@
 <?php
 
 declare(strict_types=1);
+use Pollora\Adi\Domain\Model\ModelPrice;
+use Pollora\Adi\Domain\Money;
+use Pollora\AdiTrainer\Runtime;
+use Pollora\AdiTrainer\Setup;
 
 require_once __DIR__.'/users.php';
 
@@ -45,4 +49,36 @@ it('loads its application on its page only', function (): void {
     do_action('admin_enqueue_scripts', 'toplevel_page_adi-trainer');
     // The build is not there in every job: the page then says so, and loads nothing.
     expect(wp_script_is('adi-trainer'))->toBe(is_file(dirname(__DIR__, 2).'/build/index.asset.php'));
+});
+
+it('keeps the budgets page to who manages budgets', function (): void {
+    global $menu, $submenu;
+
+    require_once ABSPATH.'wp-admin/includes/plugin.php';
+    [$menu, $submenu] = [[], []];
+    wp_set_current_user(userWithRole('administrator'));
+    do_action('admin_menu');
+
+    expect(array_column($submenu['adi-trainer'], 1, 2)['adi-trainer-budgets'])->toBe('adi_manage_budgets');
+});
+
+it('charges runs with what the admin saved for the budgets', function (): void {
+    global $wpdb;
+
+    $runtime = new Runtime($wpdb);
+    delete_option('adi_budget_settings');
+    add_filter('pollora/adi_trainer/model_tiers', $tiers = static fn (): array => ['standard' => ['it/model']]);
+
+    expect((new Setup($runtime))->state()['unpriced'])->toBe(['it/model']);
+
+    $runtime->changeBudgets()->change([
+        'site_monthly' => Money::of(7),
+        'prices' => ['it/model' => new ModelPrice(Money::of(1), Money::of(2))],
+    ], 1);
+
+    expect($runtime->budgets()->siteCap()?->micros)->toBe(7_000_000)
+        ->and((new Setup($runtime))->state()['unpriced'])->toBe([]);
+
+    delete_option('adi_budget_settings');
+    remove_filter('pollora/adi_trainer/model_tiers', $tiers);
 });

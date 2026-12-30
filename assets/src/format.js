@@ -58,7 +58,10 @@ export function startOfDay( now = new Date() ) {
 }
 
 /** What a budget has left to say: how much of it is taken, and whether it is nearly gone. */
-export function budgetUse( { spent_micros, reserved_micros, cap_micros } ) {
+export function budgetUse(
+	{ spent_micros, reserved_micros, cap_micros },
+	alertPercent = 80
+) {
 	const used = spent_micros + reserved_micros;
 
 	if ( cap_micros === null ) {
@@ -67,7 +70,7 @@ export function budgetUse( { spent_micros, reserved_micros, cap_micros } ) {
 
 	const share = cap_micros === 0 ? 1 : used / cap_micros;
 
-	return { used, share, near: share >= 0.8 };
+	return { used, share, near: share >= alertPercent / 100 };
 }
 
 /** What deserves a look, from the status of the site and its agents. */
@@ -84,7 +87,7 @@ export function alerts( status, agents ) {
 		}
 	}
 
-	if ( budgetUse( status.month ).near ) {
+	if ( budgetUse( status.month, status.alert_percent ).near ) {
 		found.push( { kind: 'site_budget' } );
 	}
 
@@ -93,7 +96,10 @@ export function alerts( status, agents ) {
 			found.push( { kind: 'invalid', agent: agent.id } );
 		} else if ( agent.stopped ) {
 			found.push( { kind: 'agent_stopped', agent: agent.id } );
-		} else if ( agent.month && budgetUse( agent.month ).near ) {
+		} else if (
+			agent.month &&
+			budgetUse( agent.month, status.alert_percent ).near
+		) {
 			found.push( { kind: 'agent_budget', agent: agent.id } );
 		}
 	}
@@ -165,4 +171,68 @@ export function argumentsFrom( typed ) {
 	} catch {
 		return null;
 	}
+}
+
+/**
+ * What to send for the budget of the site: what differs from what applies. Null
+ * when the amount or the share cannot be read. A budget set in code is left alone.
+ */
+export function siteChanges( data, cap, alert ) {
+	const changes = {};
+	const percent = Number( alert );
+
+	if ( ! Number.isInteger( percent ) || percent < 1 || percent > 100 ) {
+		return null;
+	}
+
+	if ( percent !== data.alert_percent ) {
+		changes.alert_percent = percent;
+	}
+
+	if ( data.site.source !== 'code' ) {
+		const typed = micros( cap );
+
+		if ( typed === undefined ) {
+			return null;
+		}
+
+		if ( typed !== data.site.cap_micros ) {
+			changes.site_monthly_micros = typed;
+		}
+	}
+
+	return changes;
+}
+
+/**
+ * The price of a model as typed, ready to send; null while it cannot be sent: an
+ * input or an output is missing or unreadable, or nothing changed.
+ */
+export function priceChange( row, form ) {
+	const input = micros( form.input );
+	const output = micros( form.output );
+	const cached = micros( form.cached );
+
+	if ( typeof input !== 'number' || typeof output !== 'number' ) {
+		return null;
+	}
+
+	if ( cached === undefined ) {
+		return null;
+	}
+
+	const same =
+		row.price &&
+		row.price.input_micros === input &&
+		row.price.output_micros === output &&
+		row.price.cached_input_micros === cached;
+
+	return same
+		? null
+		: {
+				model: row.model,
+				input_micros: input,
+				output_micros: output,
+				cached_input_micros: cached,
+		  };
 }
