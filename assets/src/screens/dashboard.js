@@ -128,7 +128,6 @@ export function Dashboard( { can } ) {
 												? __( 'On: nothing runs.', 'adi-trainer' )
 												: __( 'Off.', 'adi-trainer' ) }
 										</p>
-										<code>wp adi stop</code>
 									</Figure>
 								</div>
 								{ can.approve && site.pending_approvals > 0 && (
