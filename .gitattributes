@@ -17,3 +17,4 @@
 /build.mjs export-ignore
 /package.json export-ignore
 /package-lock.json export-ignore
+/bin export-ignore
