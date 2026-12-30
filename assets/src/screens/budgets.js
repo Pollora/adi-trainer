@@ -1,5 +1,5 @@
 import { Button, TextControl } from '@wordpress/components';
-import { useState } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
 import { budgetUse, money, priceChange, siteChanges } from '../format';
@@ -365,22 +365,39 @@ function Unreadable( { reload } ) {
 
 export function Budgets() {
 	const budgets = useRead( '/budgets' );
+	const [ saved, setSaved ] = useState( 0 );
+	const [ confirmed, setConfirmed ] = useState( false );
+
+	useEffect( () => {
+		setConfirmed( saved > 0 );
+		const hide = setTimeout( () => setConfirmed( false ), 4000 );
+
+		return () => clearTimeout( hide );
+	}, [ saved ] );
+
+	const reload = () => {
+		setSaved( ( count ) => count + 1 );
+		budgets.reload();
+	};
 
 	return (
 		<Answered read={ budgets }>
 			{ ( data ) =>
 				data.unreadable ? (
-					<Unreadable reload={ budgets.reload } />
+					<Unreadable reload={ reload } />
 				) : (
 					<>
 						<Month data={ data } />
 						<Site
 							key={ `${ data.site.cap_micros }-${ data.alert_percent }` }
 							data={ data }
-							reload={ budgets.reload }
+							reload={ reload }
 						/>
-						<Prices data={ data } reload={ budgets.reload } />
+						<Prices data={ data } reload={ reload } />
 						<Agents data={ data } />
+						<div className="adit-toast" role="status">
+							{ confirmed && <span>{ __( 'Saved', 'adi-trainer' ) }</span> }
+						</div>
 					</>
 				)
 			}

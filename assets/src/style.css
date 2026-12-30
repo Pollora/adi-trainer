@@ -33,6 +33,10 @@
 	flex: none;
 }
 
+.adit a {
+	color: var(--adit-accent-strong);
+}
+
 /* Brand and screens */
 .adit-header {
 	display: flex;
@@ -480,6 +484,22 @@
 
 .adit-muted {
 	color: var(--adit-ink-2);
+}
+
+.adit-toast {
+	position: fixed;
+	right: 24px;
+	bottom: 24px;
+	z-index: 1000;
+}
+
+.adit-toast span {
+	display: inline-block;
+	padding: 10px 18px;
+	border-radius: 10px;
+	background: var(--adit-night);
+	color: #fff;
+	font-weight: 600;
 }
 
 @media (max-width: 782px) {

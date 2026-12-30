@@ -1,8 +1,5 @@
 import {
 	Button,
-	Card,
-	CardBody,
-	CardHeader,
 	Modal,
 	Notice,
 } from '@wordpress/components';
@@ -11,7 +8,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
 import { asText, isOpen, money } from '../format';
 import { statuses } from '../labels';
-import { Answered, Failure } from '../parts';
+import { Answered, Failure, Panel } from '../parts';
 
 /* Everything a run holds was written by a model or a visitor: it is shown as text. */
 function Text( { children } ) {
@@ -132,14 +129,12 @@ export function Run( { id, can } ) {
 			<Answered read={ run }>
 				{ ( data ) => (
 					<>
-						<Card>
-							<CardHeader>
-								<strong>
-									{ `${ data.agent } — ${
-										statuses()[ data.status ]
-									}` }
-								</strong>
-								<span>
+						<Panel
+							title={ `${ data.agent } — ${
+								statuses()[ data.status ]
+							}` }
+							actions={
+								<>
 									{ can.approve && isOpen( data.status ) && (
 										<Confirmed
 											busy={ busy }
@@ -166,9 +161,9 @@ export function Run( { id, can } ) {
 												onConfirm={ () => act( 'undo' ) }
 											/>
 										) }
-								</span>
-							</CardHeader>
-							<CardBody>
+								</>
+							}
+						>
 								<p>
 									{ `${ new Date(
 										data.queued_at
@@ -183,9 +178,9 @@ export function Run( { id, can } ) {
 										<Text>{ data.inputs }</Text>
 									</>
 								) }
-							</CardBody>
-						</Card>
-						<h2>{ __( 'What happened', 'adi-trainer' ) }</h2>
+						</Panel>
+						<Panel title={ __( 'What happened', 'adi-trainer' ) }>
+						<div className="adit-scroll">
 						<table className="widefat striped">
 							<tbody>
 								{ data.events.map( ( event, index ) => (
@@ -201,12 +196,14 @@ export function Run( { id, can } ) {
 								) ) }
 							</tbody>
 						</table>
+						</div>
+						</Panel>
 					</>
 				) }
 			</Answered>
 			{ changes.data?.length > 0 && (
-				<>
-					<h2>{ __( 'Changes', 'adi-trainer' ) }</h2>
+				<Panel title={ __( 'Changes', 'adi-trainer' ) }>
+					<div className="adit-scroll">
 					<table className="widefat striped">
 						<tbody>
 							{ changes.data.map( ( change ) => (
@@ -220,7 +217,8 @@ export function Run( { id, can } ) {
 							) ) }
 						</tbody>
 					</table>
-				</>
+					</div>
+				</Panel>
 			) }
 		</>
 	);

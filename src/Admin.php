@@ -89,8 +89,9 @@ final class Admin
             'manageBudgets' => user_can($user, Capability::ManageBudgets->value),
             'schedules' => array_map(static fn (array $schedule): string => $schedule['display'], wp_get_schedules()),
             'pages' => $this->pages,
+            'alertPercent' => $this->setup->alertPercent(),
             // Read only where the getting started guide is shown.
-            'setup' => $this->screens[$suffix] === 'dashboard' ? $this->setup->state() : null,
+            'setup' => $this->screens[$suffix] === 'dashboard' && user_can($user, Capability::ManageAgents->value) ? $this->setup->state() : null,
         ]).';', 'before');
         wp_enqueue_style(self::HANDLE, plugins_url('build/index.css', $this->root().'/adi-trainer.php'), ['wp-components'], $asset['version']);
     }

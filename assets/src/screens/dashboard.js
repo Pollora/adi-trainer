@@ -17,6 +17,10 @@ function alertText( { kind, count, agent } ) {
 			'The budget of the month is nearly spent.',
 			'adi-trainer'
 		),
+		site_spent: __(
+			'The budget of the month is used up: no agent can work.',
+			'adi-trainer'
+		),
 		invalid: __( 'Agent %s is declared wrong.', 'adi-trainer' ),
 		agent_stopped: __( 'Agent %s is stopped.', 'adi-trainer' ),
 		agent_budget: __(
@@ -34,7 +38,7 @@ function alertLink( { kind, agent } ) {
 		return `admin.php?page=adi-trainer-agents#${ agent }`;
 	}
 
-	return kind === 'site_budget'
+	return kind === 'site_budget' || kind === 'site_spent'
 		? 'admin.php?page=adi-trainer-budgets'
 		: 'admin.php?page=adi-trainer-journal';
 }
@@ -42,6 +46,13 @@ function alertLink( { kind, agent } ) {
 function headline( site ) {
 	if ( site.stopped ) {
 		return __( 'All agents are stopped', 'adi-trainer' );
+	}
+
+	if ( budgetUse( site.month ).share >= 1 ) {
+		return __(
+			'The budget of the month is used up: agents cannot work',
+			'adi-trainer'
+		);
 	}
 
 	return site.pending_approvals > 0
@@ -88,6 +99,11 @@ function Month( { site, can } ) {
 					label={ __( 'Monthly budget used', 'adi-trainer' ) }
 				/>
 			</div>
+			{ can.manageBudgets && budget.share >= 1 && (
+				<Button variant="primary" href="admin.php?page=adi-trainer-budgets">
+					{ __( 'See the budget', 'adi-trainer' ) }
+				</Button>
+			) }
 			{ can.approve && site.pending_approvals > 0 && (
 				<Button variant="primary" href="admin.php?page=adi-trainer-approvals">
 					{ __( 'Read the requests', 'adi-trainer' ) }
@@ -122,7 +138,7 @@ export function Dashboard( { can } ) {
 						return (
 							<>
 								<Month site={ site } can={ can } />
-								{ can.setup && ever.data && (
+								{ can.setup && can.manageAgents && ever.data && (
 									<Setup
 										setup={ can.setup }
 										status={ site }
@@ -139,6 +155,7 @@ export function Dashboard( { can } ) {
 													<Badge
 														tone={
 															alert.kind === 'stopped' ||
+															alert.kind === 'site_spent' ||
 															alert.kind === 'invalid'
 																? 'bad'
 																: 'warn'

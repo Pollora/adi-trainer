@@ -66,21 +66,28 @@ function lastRun( run ) {
 }
 
 function Detail( { agent, can, reload } ) {
+	const starts = agent.triggers
+		?.map( ( trigger ) => `${ trigger.type } ${ trigger.name }` )
+		.join( ', ' );
 	const rows = [
 		[ __( 'State', 'adi-trainer' ), <StateBadge key="state" agent={ agent } /> ],
-		[ __( 'Origin', 'adi-trainer' ), __( 'Code', 'adi-trainer' ) ],
-		[ __( 'Abilities', 'adi-trainer' ), agent.abilities?.join( ', ' ) ],
 		[
-			__( 'Triggers', 'adi-trainer' ),
-			agent.triggers
-				?.map( ( trigger ) => `${ trigger.type } ${ trigger.name }` )
-				.join( ', ' ),
+			__( 'Declared by', 'adi-trainer' ),
+			__( 'The code of the site', 'adi-trainer' ),
+		],
+		[ __( 'What it may do', 'adi-trainer' ), agent.abilities?.join( ', ' ) ],
+		[
+			__( 'Starts on its own', 'adi-trainer' ),
+			starts || __( 'No: only when asked', 'adi-trainer' ),
 		],
 		[
-			__( 'Writes', 'adi-trainer' ),
+			__( 'When it wants to change something', 'adi-trainer' ),
 			agent.dry_run
-				? __( 'Only proposes them', 'adi-trainer' )
-				: __( 'Makes them', 'adi-trainer' ),
+				? __(
+						'It only proposes: nothing changes until you apply it',
+						'adi-trainer'
+				  )
+				: __( 'It makes the change', 'adi-trainer' ),
 		],
 		[ __( 'Spent this month', 'adi-trainer' ), month( agent ) ],
 		[ __( 'Last run', 'adi-trainer' ), lastRun( agent.last_run ) ],
@@ -121,6 +128,7 @@ function Detail( { agent, can, reload } ) {
 }
 
 export function Agents( { can } ) {
+	const alertPercent = can.alertPercent;
 	const agents = useRead( '/agents' );
 	const [ opened, setOpened ] = useState( window.location.hash.slice( 1 ) );
 
@@ -172,7 +180,7 @@ export function Agents( { can } ) {
 								{ one.month && (
 									<div style={ { width: '100%' } }>
 										<Meter
-											{ ...budgetUse( one.month ) }
+											{ ...budgetUse( one.month, alertPercent ) }
 											label={ one.label || one.id }
 										/>
 									</div>

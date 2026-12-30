@@ -92,7 +92,11 @@ export function alerts( status, agents ) {
 		}
 	}
 
-	if ( budgetUse( status.month, status.alert_percent ).near ) {
+	const month = budgetUse( status.month, status.alert_percent );
+
+	if ( month.share >= 1 ) {
+		found.push( { kind: 'site_spent' } );
+	} else if ( month.near ) {
 		found.push( { kind: 'site_budget' } );
 	}
 

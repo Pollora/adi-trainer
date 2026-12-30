@@ -37,6 +37,12 @@ final readonly class Setup
         ];
     }
 
+    /** The share of a budget from which the screens say it is nearly spent. */
+    public function alertPercent(): int
+    {
+        return $this->runtime->effectiveBudgets()->alertPercent();
+    }
+
     /**
      * Whether any AI provider answers. Asking may call the provider, so the answer
      * is kept a while; briefly when it is no, so that the guide follows a new key.
