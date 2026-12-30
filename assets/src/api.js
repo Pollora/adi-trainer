@@ -39,6 +39,6 @@ export function useRead( path ) {
 	return { ...state, reload: useCallback( () => setTurn( ( n ) => n + 1 ), [] ) };
 }
 
-export function post( path ) {
-	return apiFetch( { path: `/adi/v1${ path }`, method: 'POST' } );
+export function post( path, data ) {
+	return apiFetch( { path: `/adi/v1${ path }`, method: 'POST', data } );
 }

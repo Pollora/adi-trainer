@@ -31,6 +31,8 @@ final class Admin
 
         $this->page('dashboard', __('Dashboard', 'adi-trainer'), Capability::View);
         $this->page('agents', __('Agents', 'adi-trainer'), Capability::View);
+        $this->page('task', __('Assign a task', 'adi-trainer'), Capability::RunTasks);
+        $this->page('approvals', __('Approvals', 'adi-trainer'), Capability::Approve);
         $this->page('journal', __('Journal', 'adi-trainer'), Capability::View);
     }
 
