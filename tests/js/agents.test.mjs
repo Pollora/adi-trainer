@@ -52,6 +52,20 @@ test( 'reads back what was saved', () => {
 		per_run_micros: null,
 	} );
 
-	assert.equal( form.month, '2.50' );
+	assert.equal( form.month, '2.5' );
 	assert.equal( form.run, '' );
+} );
+
+test( 'saves again the limit it read, to the millionth', () => {
+	const form = {
+		...agentForm( { per_month_micros: 125000 } ),
+		label: 'A',
+		instructions: 'B',
+		abilities: [ 'site/read' ],
+	};
+
+	assert.equal(
+		agentDraft( form, offered, true ).draft.per_month_micros,
+		125000
+	);
 } );

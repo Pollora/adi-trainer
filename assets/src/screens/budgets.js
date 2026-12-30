@@ -278,7 +278,7 @@ function Agents( { data } ) {
 		<Panel
 			title={ __( 'By agent', 'adi-trainer' ) }
 			intro={ __(
-				'What each agent spent this month. Its own limits are changed on its page, when the code allows it.',
+				'What each agent spent this month. Its own limits are changed on its page: by editing an agent created here, or when the code allows it.',
 				'adi-trainer'
 			) }
 		>

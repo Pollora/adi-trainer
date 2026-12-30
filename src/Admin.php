@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\AdiTrainer;
 
 use Pollora\Adi\Domain\Access\Capability;
+use Pollora\Adi\Infrastructure\WordPress\AdminAuthoring;
 
 /**
  * The pages the screens live in. They only load the application, which reads and
@@ -90,6 +91,7 @@ final class Admin
             'manageBudgets' => user_can($user, Capability::ManageBudgets->value),
             'killSwitch' => user_can($user, Capability::KillSwitch->value),
             'connectorsUrl' => $this->setup->connectorsUrl(),
+            'authoring' => AdminAuthoring::allowed(),
             'schedules' => array_map(static fn (array $schedule): string => $schedule['display'], wp_get_schedules()),
             'pages' => $this->pages,
             'alertPercent' => $this->setup->alertPercent(),

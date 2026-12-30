@@ -11,6 +11,25 @@ import { post } from './api';
 import { settingsChanges, settingsForm } from './format';
 import { Failure, Panel } from './parts';
 
+function intro( here, authoring ) {
+	if ( ! here ) {
+		return __(
+			'What you may change on this agent. The rest is decided by the code.',
+			'adi-trainer'
+		);
+	}
+
+	return authoring
+		? __(
+				'Switch it off here; everything else is changed with “Edit”, below.',
+				'adi-trainer'
+		  )
+		: __(
+				'Switch it off here. Changing anything else is locked on this site.',
+				'adi-trainer'
+		  );
+}
+
 /* A field the code keeps, or this person may not change, is shown and disabled. */
 export function Settings( { agent, can, reload } ) {
 	const [ form, setForm ] = useState( () => settingsForm( agent.settings ) );
@@ -28,7 +47,7 @@ export function Settings( { agent, can, reload } ) {
 		}
 
 		return here
-			? __( 'Changed with “Edit”, below.', 'adi-trainer' )
+			? __( 'Chosen when it was created.', 'adi-trainer' )
 			: __( 'Set by the code.', 'adi-trainer' );
 	};
 	const set = ( name ) => ( value ) =>
@@ -69,17 +88,7 @@ export function Settings( { agent, can, reload } ) {
 	return (
 		<Panel
 			title={ __( 'Settings', 'adi-trainer' ) }
-			intro={
-				here
-					? __(
-							'Switch it off here; everything else is changed with “Edit”, below.',
-							'adi-trainer'
-					  )
-					: __(
-							'What you may change on this agent. The rest is decided by the code.',
-							'adi-trainer'
-					  )
-			}
+			intro={ intro( here, can.authoring ) }
 		>
 			<div className="adit-form">
 				{ error && <Failure>{ error }</Failure> }
