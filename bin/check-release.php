@@ -17,7 +17,7 @@ if (! is_file($tree.'/vendor/autoload.php')) {
 
 $problems = [];
 
-foreach (['build/index.js', 'build/index.asset.php', 'LICENSE', 'adi-trainer.php'] as $required) {
+foreach (['build/index.js', 'build/index.asset.php', 'LICENSE', 'adi-trainer.php', 'autoload.php'] as $required) {
     if (! is_file($tree.'/'.$required)) {
         $problems[] = "{$required} is missing";
     }
@@ -49,6 +49,16 @@ foreach ($files as $file) {
 
 // Every class of adi outside its WordPress adapters and test doubles loads with the prefixed libraries.
 require $tree.'/vendor/autoload.php';
+require $tree.'/autoload.php';
+
+// The plugin itself: without its classes it says its libraries are missing, and does nothing.
+foreach (glob($tree.'/src/*.php') ?: [] as $file) {
+    $class = 'Pollora\\AdiTrainer\\'.basename($file, '.php');
+
+    if (! class_exists($class)) {
+        $problems[] = "{$class} does not load";
+    }
+}
 
 $source = $tree.'/vendor/pollora/adi/src';
 $loaded = 0;
