@@ -1,8 +1,13 @@
 /* What the screens show of the values of adi/v1. No WordPress here: tested with node. */
 
-/** Money travels in millionths. */
+/**
+ * Money travels in millionths. Shown to the cent, unless it is less than one: a
+ * single call often is, and must not read as nothing.
+ */
 export function money( micros ) {
-	return ( micros / 1000000 ).toFixed( micros % 10000 === 0 ? 2 : 6 );
+	const small = micros > 0 && micros < 10000;
+
+	return ( micros / 1000000 ).toFixed( small ? 6 : 2 );
 }
 
 /**
