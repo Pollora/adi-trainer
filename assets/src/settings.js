@@ -21,10 +21,16 @@ export function Settings( { agent, can, reload } ) {
 		can.manageAgents &&
 		agent.editable.includes( field ) &&
 		( field !== 'budget' || can.manageBudgets );
-	const help = ( field ) =>
-		agent.editable.includes( field )
-			? undefined
+	const here = agent.origin === 'admin';
+	const help = ( field ) => {
+		if ( agent.editable.includes( field ) ) {
+			return undefined;
+		}
+
+		return here
+			? __( 'Changed with “Edit”, below.', 'adi-trainer' )
 			: __( 'Set by the code.', 'adi-trainer' );
+	};
 	const set = ( name ) => ( value ) =>
 		setForm( ( before ) => ( { ...before, [ name ]: value } ) );
 
@@ -63,10 +69,17 @@ export function Settings( { agent, can, reload } ) {
 	return (
 		<Panel
 			title={ __( 'Settings', 'adi-trainer' ) }
-			intro={ __(
-				'What you may change on this agent. The rest is decided by the code.',
-				'adi-trainer'
-			) }
+			intro={
+				here
+					? __(
+							'Switch it off here; everything else is changed with “Edit”, below.',
+							'adi-trainer'
+					  )
+					: __(
+							'What you may change on this agent. The rest is decided by the code.',
+							'adi-trainer'
+					  )
+			}
 		>
 			<div className="adit-form">
 				{ error && <Failure>{ error }</Failure> }
@@ -78,6 +91,8 @@ export function Settings( { agent, can, reload } ) {
 					disabled={ ! open( 'enabled' ) }
 					onChange={ set( 'enabled' ) }
 				/>
+				{ ! here && (
+					<>
 				<SelectControl
 					__next40pxDefaultSize
 					label={ __( 'Schedule', 'adi-trainer' ) }
@@ -127,6 +142,8 @@ export function Settings( { agent, can, reload } ) {
 					disabled={ ! open( 'budget' ) }
 					onChange={ set( 'month' ) }
 				/>
+					</>
+				) }
 				<p>
 					<Button
 						variant="primary"

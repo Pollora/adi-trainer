@@ -310,3 +310,68 @@ export function modelOptions( providers, chosen ) {
 			.filter( ( option ) => ! chosen.includes( option.value ) )
 	);
 }
+
+/** The form of an agent created here: what was saved, or what to start from. */
+export function agentForm( agent ) {
+	const amount = ( value ) =>
+		value === null || value === undefined ? '' : money( value );
+
+	return {
+		label: agent?.label ?? '',
+		instructions: agent?.instructions ?? '',
+		abilities: agent?.abilities ?? [],
+		tier: agent?.tier ?? 'standard',
+		sensitivity: agent?.sensitivity ?? 'internal',
+		run: amount( agent?.per_run_micros ),
+		month: amount( agent?.per_month_micros ),
+		schedule: agent?.schedule ?? '',
+	};
+}
+
+/**
+ * What the form would save, and what is still missing before it can be. Who may not
+ * set budgets sends none. An ability no longer offered is left out.
+ */
+export function agentDraft( form, offered, mayBudget ) {
+	const names = offered.map( ( ability ) => ability.name );
+	const abilities = form.abilities.filter( ( one ) => names.includes( one ) );
+	const draft = {
+		label: form.label.trim(),
+		instructions: form.instructions.trim(),
+		abilities,
+		tier: form.tier,
+		sensitivity: form.sensitivity,
+		schedule: form.schedule,
+	};
+	const missing = [];
+
+	if ( ! draft.label ) {
+		missing.push( 'label' );
+	}
+
+	if ( ! draft.instructions ) {
+		missing.push( 'instructions' );
+	}
+
+	if ( abilities.length === 0 ) {
+		missing.push( 'abilities' );
+	}
+
+	if ( mayBudget ) {
+		const month = micros( form.month );
+		const run = micros( form.run );
+
+		if ( month === null || month === undefined ) {
+			missing.push( 'month' );
+		}
+
+		if ( run === undefined || ( run !== null && run > month ) ) {
+			missing.push( 'run' );
+		}
+
+		draft.per_month_micros = month ?? null;
+		draft.per_run_micros = run ?? null;
+	}
+
+	return { draft, missing };
+}

@@ -573,3 +573,24 @@
 	font-weight: 600;
 	overflow-wrap: anywhere;
 }
+
+/* Code to hand over */
+.adit-code {
+	max-height: 320px;
+	overflow: auto;
+	padding: 12px;
+	border-radius: 8px;
+	background: var(--adit-night);
+	color: var(--adit-night-text);
+	font-size: 12px;
+}
+
+.adit .adit-empty pre {
+	padding: 12px;
+	overflow: auto;
+	border-radius: 8px;
+	background: var(--adit-night);
+	color: var(--adit-night-text);
+	font-size: 12px;
+	text-align: left;
+}

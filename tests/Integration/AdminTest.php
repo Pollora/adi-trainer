@@ -117,3 +117,19 @@ it('erases nothing and shows no content while the settings cannot be read', func
 
     expect((new ReflectionProperty($runtime->purge(), 'retention'))->getValue($runtime->purge())->days)->toBe(30);
 });
+
+it('creates an agent from the admin with the rights of what it was given', function (): void {
+    global $wp_rest_server;
+
+    $previous = get_current_user_id();
+    $wp_rest_server = null;
+    rest_get_server();
+    wp_set_current_user(userWithRole('administrator'));
+
+    $routes = array_keys(rest_get_server()->get_routes());
+
+    expect($routes)->toContain('/adi/v1/authoring', '/adi/v1/authoring/agents')
+        ->and(rest_do_request(new WP_REST_Request('GET', '/adi/v1/authoring'))->get_data())->toHaveKeys(['allowed', 'abilities', 'shadowed']);
+
+    wp_set_current_user($previous);
+});

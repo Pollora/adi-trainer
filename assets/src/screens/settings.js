@@ -16,41 +16,9 @@ import {
 	retentionForm,
 	startOfDay,
 } from '../format';
+import { kinds, levels } from '../labels';
 import { Answered, Badge, Empty, Failure, Panel } from '../parts';
 import { EmergencyStop } from '../stop';
-
-const levels = () => ( {
-	small: [
-		__( 'Quick and cheap', 'adi-trainer' ),
-		__( 'Simple, repetitive jobs.', 'adi-trainer' ),
-	],
-	standard: [
-		__( 'Everyday', 'adi-trainer' ),
-		__( 'Most jobs. Choose this one first.', 'adi-trainer' ),
-	],
-	expert: [
-		__( 'Expert', 'adi-trainer' ),
-		__( 'Long or delicate jobs. The most expensive.', 'adi-trainer' ),
-	],
-} );
-
-const kinds = () => ( {
-	public: [
-		__( 'Public', 'adi-trainer' ),
-		__( 'What is already published, or about to be.', 'adi-trainer' ),
-	],
-	internal: [
-		__( 'Internal', 'adi-trainer' ),
-		__( 'Drafts, settings, figures not published.', 'adi-trainer' ),
-	],
-	personal: [
-		__( 'Personal', 'adi-trainer' ),
-		__(
-			'Anything that identifies a person. Sent nowhere until you allow a provider.',
-			'adi-trainer'
-		),
-	],
-} );
 
 const fromCode = () => <Badge>{ __( 'Set in code', 'adi-trainer' ) }</Badge>;
 

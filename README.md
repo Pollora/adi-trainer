@@ -65,7 +65,17 @@ add_filter('pollora/adi_trainer/model_prices', fn (): array => [
 | `pollora/adi_trainer/site_budget` | What all agents together may spend in a month | no cap |
 | `pollora/adi_trainer/four_eyes` | Refuse approval to whoever asked for the run | `false` |
 
-The provider and its key are set up in WordPress, with the provider plugin of your choice. Agents are declared with `Pollora\Adi\Adi::agent()`, before the end of `init`.
+The provider and its key are set up in WordPress, with the provider plugin of your choice. Agents are declared with `Pollora\Adi\Adi::agent()`, before the end of `init`, or created in the Agents screen.
+
+### Agents created in the admin
+
+Creating one takes `adi_manage_agents`. They use only the abilities a developer offers:
+
+```php
+'meta' => ['available_to_admin' => true, 'agent_capabilities' => ['edit_posts'], 'annotations' => [...]],
+```
+
+Every write of such an agent waits for a person, and it never holds a right the person saving it lacks. Each can be exported as PHP; once in the code, the code version replaces it. Creating and editing are locked on a production site (`wp_get_environment_type()`); set `ADI_ADMIN_AUTHORING` to `true` or `false` to decide.
 
 Runs are carried in the background by WP-Cron, or by Action Scheduler when a plugin brings it.
 
