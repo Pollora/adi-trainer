@@ -18,7 +18,7 @@ final readonly class Setup
     public function __construct(private Runtime $runtime) {}
 
     /**
-     * @return array{connected: bool, models: list<string>, unpriced: list<string>, connectorsUrl: string|null}
+     * @return array{connected: bool, models: list<string>, unpriced: list<string>}
      */
     public function state(): array
     {
@@ -33,8 +33,13 @@ final readonly class Setup
 
                 return ! $budgets->priceOf(new ModelRef($provider, $model)) instanceof ModelPrice;
             })),
-            'connectorsUrl' => current_user_can('manage_options') && is_file(ABSPATH.'wp-admin/options-connectors.php') ? admin_url('options-connectors.php') : null,
         ];
+    }
+
+    /** Where an AI provider is connected, for who may do it. */
+    public function connectorsUrl(): ?string
+    {
+        return current_user_can('manage_options') && is_file(ABSPATH.'wp-admin/options-connectors.php') ? admin_url('options-connectors.php') : null;
     }
 
     /** The share of a budget from which the screens say it is nearly spent. */

@@ -5,6 +5,7 @@ import { Approvals } from './screens/approvals';
 import { Budgets } from './screens/budgets';
 import { Dashboard } from './screens/dashboard';
 import { Journal } from './screens/journal';
+import { Settings } from './screens/settings';
 import { Task } from './screens/task';
 
 const screens = {
@@ -14,6 +15,7 @@ const screens = {
 	approvals: Approvals,
 	journal: Journal,
 	budgets: Budgets,
+	settings: Settings,
 };
 
 /* What each screen is for, in the words of who uses it. */
@@ -40,6 +42,10 @@ const purposes = () => ( {
 	),
 	budgets: __(
 		'Choose how much may be spent. Once a limit is reached, agents stop.',
+		'adi-trainer'
+	),
+	settings: __(
+		'Choose the AI models, where your data may go and what is kept. Changes apply to the next runs.',
 		'adi-trainer'
 	),
 } );

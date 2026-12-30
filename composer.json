@@ -18,7 +18,7 @@
     ],
     "require": {
         "php": ">=8.3",
-        "pollora/adi": "dev-main#c852f3ff957c7c85408380620e55c0e258ad4c26"
+        "pollora/adi": "dev-main#603be08c5f1c80de6a341c84a22461cdaea7c43e"
     },
     "require-dev": {
         "laravel/pint": "^1.22",

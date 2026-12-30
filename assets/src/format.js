@@ -245,3 +245,68 @@ export function priceChange( row, form ) {
 				cached_input_micros: cached,
 		  };
 }
+
+/** The retention as the fields of the form show it. */
+export function retentionForm( retention ) {
+	return {
+		days: String( retention.days ),
+		changeset_days: String( retention.changeset_days ),
+		pending_days: String( retention.pending_days ),
+		redacted: retention.redacted,
+	};
+}
+
+/**
+ * The retention as typed, ready to send; null while it cannot be: a number of days
+ * is not one, or nothing changed.
+ */
+export function retentionChange( retention, form ) {
+	const next = { redacted: form.redacted };
+	const least = { days: 0, changeset_days: 0, pending_days: 1 };
+
+	for ( const [ name, minimum ] of Object.entries( least ) ) {
+		const typed = form[ name ].trim();
+		const value = Number( typed );
+
+		if (
+			! /^\d+$/.test( typed ) ||
+			value < minimum ||
+			value > 3650
+		) {
+			return null;
+		}
+
+		next[ name ] = value;
+	}
+
+	return Object.entries( next ).every(
+		( [ name, value ] ) => retention[ name ] === value
+	)
+		? null
+		: next;
+}
+
+/** Whether a new retention erases something the current one keeps. */
+export function erasesMore( current, next ) {
+	return (
+		( next.redacted && ! current.redacted ) ||
+		[ 'days', 'changeset_days', 'pending_days' ].some(
+			( name ) => next[ name ] < current[ name ]
+		)
+	);
+}
+
+/**
+ * The models that can still be added to a level, grouped by provider, as the
+ * options of a list.
+ */
+export function modelOptions( providers, chosen ) {
+	return providers.flatMap( ( provider ) =>
+		( provider.models ?? [] )
+			.map( ( model ) => ( {
+				value: `${ provider.id }/${ model.id }`,
+				label: `${ provider.name } — ${ model.name }`,
+			} ) )
+			.filter( ( option ) => ! chosen.includes( option.value ) )
+	);
+}

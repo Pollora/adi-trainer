@@ -236,7 +236,7 @@ function Prices( { data, reload } ) {
 				>
 					<p>
 						{ __(
-							'Once a developer has named the models of the site, they appear here to be priced. The dashboard says how.',
+							'Choose the models in Settings: they then appear here to be priced.',
 							'adi-trainer'
 						) }
 					</p>

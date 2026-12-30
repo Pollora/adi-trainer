@@ -10,8 +10,10 @@ use Pollora\Adi\Application\ApplyChangeset;
 use Pollora\Adi\Application\CancelRun;
 use Pollora\Adi\Application\ChangeBudgets;
 use Pollora\Adi\Application\ChangeSettings;
+use Pollora\Adi\Application\ChangeSiteSettings;
 use Pollora\Adi\Application\DecideApproval;
 use Pollora\Adi\Application\EffectiveBudgets;
+use Pollora\Adi\Application\EffectiveSettings;
 use Pollora\Adi\Application\EstimateTask;
 use Pollora\Adi\Application\ExecuteRun;
 use Pollora\Adi\Application\ObservedRunJournal;
@@ -20,9 +22,12 @@ use Pollora\Adi\Application\PurgeRuns;
 use Pollora\Adi\Application\RedactedRunJournal;
 use Pollora\Adi\Application\SettleRun;
 use Pollora\Adi\Application\StartRun;
+use Pollora\Adi\Application\StopAgents;
 use Pollora\Adi\Application\SweepRuns;
 use Pollora\Adi\Application\UndoRun;
 use Pollora\Adi\Domain\Port\RunJournal;
+use Pollora\Adi\Domain\Run\Retention;
+use Pollora\Adi\Infrastructure\Routing\SettingsModelRouter;
 use Pollora\Adi\Infrastructure\WordPress\AbilityToolGateway;
 use Pollora\Adi\Infrastructure\WordPress\AgentAccount;
 use Pollora\Adi\Infrastructure\WordPress\AiClientModelGateway;
@@ -39,6 +44,7 @@ use Pollora\Adi\Infrastructure\WordPress\WpdbRunContent;
 use Pollora\Adi\Infrastructure\WordPress\WpdbRunJournal;
 use Pollora\Adi\Infrastructure\WordPress\WpdbRunStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbSettingsStore;
+use Pollora\Adi\Infrastructure\WordPress\WpdbSiteSettingsStore;
 use wpdb;
 
 /**
@@ -47,6 +53,8 @@ use wpdb;
  */
 final readonly class Runtime
 {
+    private const string PROVIDERS = 'adi_trainer_providers';
+
     public function __construct(
         private wpdb $database,
         private Configuration $configuration = new Configuration,
@@ -79,7 +87,7 @@ final readonly class Runtime
     {
         return new RedactedRunJournal(
             new ObservedRunJournal(new WpdbRunJournal($this->database), new HookObserver),
-            $this->configuration->retention(),
+            $this->effectiveSettings()->retention(),
         );
     }
 
@@ -95,7 +103,7 @@ final readonly class Runtime
             $this->runs(),
             $this->journal(),
             $this->conversations(),
-            $this->configuration->router(),
+            $this->router(),
             new AiClientModelGateway,
             $this->tools(),
             $this->budgets(),
@@ -112,7 +120,10 @@ final readonly class Runtime
 
     public function purge(): PurgeRuns
     {
-        return new PurgeRuns(new WpdbRunContent($this->database), $this->configuration->retention());
+        // Not knowing what to keep erases nothing: a hundred years is nothing to purge.
+        $retention = $this->effectiveSettings()->retentionToPurge() ?? new Retention(days: 36500, changesetDays: 36500, pendingDays: 36500);
+
+        return new PurgeRuns(new WpdbRunContent($this->database), $retention);
     }
 
     public function decide(): DecideApproval
@@ -130,7 +141,7 @@ final readonly class Runtime
             $this->tools(),
             new AgentAccount,
             new WpdbKillSwitch($this->database),
-            $this->configuration->retention(),
+            $this->effectiveSettings()->retention(),
             fourEyes: $this->configuration->fourEyes(),
         );
     }
@@ -163,7 +174,54 @@ final readonly class Runtime
      */
     public function models(): array
     {
-        return $this->configuration->router()->models();
+        return $this->router()->models();
+    }
+
+    /**
+     * The models, providers and retention that apply: the filters of the site, then
+     * what the admin saved.
+     */
+    public function effectiveSettings(): EffectiveSettings
+    {
+        return new EffectiveSettings(
+            new WpdbSiteSettingsStore($this->database),
+            $this->configuration->codeTiers(),
+            $this->configuration->codeProviders(),
+            $this->configuration->codeRetention(),
+        );
+    }
+
+    public function changeSiteSettings(): ChangeSiteSettings
+    {
+        return new ChangeSiteSettings($this->effectiveSettings(), new WpdbSiteSettingsStore($this->database));
+    }
+
+    /**
+     * The providers set up on the site and their models. Asking calls them: a full
+     * answer is kept ten minutes, a partial one half a minute.
+     *
+     * @return list<array{id: string, name: string, models: list<array{id: string, name: string}>|null}>
+     */
+    public function providers(): array
+    {
+        /** @var list<array{id: string, name: string, models: list<array{id: string, name: string}>|null}>|false $kept */
+        $kept = get_transient(self::PROVIDERS);
+
+        if (is_array($kept)) {
+            return $kept;
+        }
+
+        $providers = (new AiClientModelGateway)->providers();
+        $full = $providers !== [] && ! in_array(null, array_column($providers, 'models'), true);
+
+        set_transient(self::PROVIDERS, $providers, $full ? 10 * MINUTE_IN_SECONDS : 30);
+
+        return $providers;
+    }
+
+    public function stopAgents(): StopAgents
+    {
+        return new StopAgents($this->agents(), $this->runs(), $this->journal(), $this->killSwitch());
     }
 
     public function killSwitch(): WpdbKillSwitch
@@ -173,7 +231,7 @@ final readonly class Runtime
 
     public function estimate(): EstimateTask
     {
-        return new EstimateTask($this->agents(), $this->configuration->router(), $this->effectiveBudgets(), $this->tools(), $this->runs());
+        return new EstimateTask($this->agents(), $this->router(), $this->effectiveBudgets(), $this->tools(), $this->runs());
     }
 
     public function fourEyes(): bool
@@ -216,7 +274,12 @@ final readonly class Runtime
      */
     public function redacted(): bool
     {
-        return $this->configuration->retention()->redacted;
+        return $this->effectiveSettings()->retention()->redacted;
+    }
+
+    private function router(): SettingsModelRouter
+    {
+        return new SettingsModelRouter($this->effectiveSettings());
     }
 
     private function budgetSettings(): WpdbBudgetSettingsStore

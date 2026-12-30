@@ -6,6 +6,7 @@ import { alerts, budgetUse, money, startOfDay } from '../format';
 import { statuses } from '../labels';
 import { Answered, Badge, Meter, Panel, Stat } from '../parts';
 import { Setup } from '../setup';
+import { EmergencyStop } from '../stop';
 
 function alertText( { kind, count, agent } ) {
 	const texts = {
@@ -214,6 +215,15 @@ export function Dashboard( { can } ) {
 											: __( 'Agents may work.', 'adi-trainer' ) }
 									</Stat>
 								</div>
+								{ can.killSwitch && (
+									<EmergencyStop
+										stopped={ site.stopped }
+										onChange={ () => {
+											status.reload();
+											agents.reload();
+										} }
+									/>
+								) }
 							</>
 						);
 					} }

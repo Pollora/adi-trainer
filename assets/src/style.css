@@ -518,3 +518,58 @@
 		transition: none !important;
 	}
 }
+
+/* A setting: what it is on the left, the choice on the right */
+.adit-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 32px;
+	padding: 16px 0;
+	border-top: 1px solid var(--adit-line);
+}
+
+.adit-row__about {
+	flex: 1 1 240px;
+}
+
+.adit .adit-row__about h3 {
+	margin: 0 0 4px;
+	font-size: 14px;
+}
+
+.adit-row__about p {
+	margin: 0 0 4px;
+	color: var(--adit-ink-2);
+}
+
+.adit-row__choice {
+	display: flex;
+	flex: 2 1 320px;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.adit-chosen {
+	align-self: stretch;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.adit-chosen li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 6px;
+	padding: 4px 8px 4px 12px;
+	border: 1px solid var(--adit-line);
+	border-radius: 9px;
+}
+
+.adit-chosen li > span:first-child {
+	margin-right: auto;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}

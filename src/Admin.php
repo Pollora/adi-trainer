@@ -40,6 +40,7 @@ final class Admin
         $this->page('approvals', __('Approvals', 'adi-trainer'), Capability::Approve);
         $this->page('journal', __('Journal', 'adi-trainer'), Capability::View);
         $this->page('budgets', __('Budgets', 'adi-trainer'), Capability::ManageBudgets);
+        $this->page('settings', __('Settings', 'adi-trainer'), Capability::ManageAgents);
     }
 
     private function page(string $screen, string $title, Capability $capability): void
@@ -87,6 +88,8 @@ final class Admin
             'runTasks' => user_can($user, Capability::RunTasks->value),
             'manageAgents' => user_can($user, Capability::ManageAgents->value),
             'manageBudgets' => user_can($user, Capability::ManageBudgets->value),
+            'killSwitch' => user_can($user, Capability::KillSwitch->value),
+            'connectorsUrl' => $this->setup->connectorsUrl(),
             'schedules' => array_map(static fn (array $schedule): string => $schedule['display'], wp_get_schedules()),
             'pages' => $this->pages,
             'alertPercent' => $this->setup->alertPercent(),
