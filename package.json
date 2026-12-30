@@ -1,0 +1,11 @@
+{
+	"name": "adi-trainer",
+	"private": true,
+	"license": "MIT",
+	"scripts": {
+		"build": "node build.mjs"
+	},
+	"devDependencies": {
+		"esbuild": "^0.28.2"
+	}
+}
