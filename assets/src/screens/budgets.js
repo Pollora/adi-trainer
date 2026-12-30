@@ -45,18 +45,19 @@ function Month( { data } ) {
 
 	if ( cap !== null ) {
 		detail = sprintf(
-			/* translators: 1: monthly budget, 2: amount set aside, 3: amount left. */
+			/* translators: 1: amount spent, 2: monthly budget, 3: amount set aside, 4: amount left. */
 			__(
-				'Budget: %1$s. Held for calls in progress: %2$s. Left: %3$s.',
+				'Spent: %1$s of %2$s. Held for calls in progress: %3$s. Left: %4$s.',
 				'adi-trainer'
 			),
+			money( data.site.spent_micros ),
 			money( cap ),
 			money( data.site.reserved_micros ),
 			money( Math.max( 0, cap - use.used ) )
 		);
 
 		if ( use.share >= 1 ) {
-			title = __( 'The budget of the month is spent', 'adi-trainer' );
+			title = __( 'The budget of the month is used up', 'adi-trainer' );
 		}
 	}
 
