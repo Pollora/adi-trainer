@@ -58,6 +58,7 @@ add_filter('pollora/adi_trainer/model_prices', fn (): array => [
 | `pollora/adi_trainer/model_prices` | Price of each model; one with no price is not called | none |
 | `pollora/adi_trainer/providers_by_sensitivity` | Providers each data sensitivity may reach | personal data goes nowhere |
 | `pollora/adi_trainer/retention` | A `Pollora\Adi\Domain\Run\Retention` | 30 days, changesets 90 |
+| `pollora/adi_trainer/site_budget` | What all agents together may spend in a month | no cap |
 | `pollora/adi_trainer/four_eyes` | Refuse approval to whoever asked for the run | `false` |
 
 The provider and its key are set up in WordPress, with the provider plugin of your choice. Agents are declared with `Pollora\Adi\Adi::agent()`, before the end of `init`.

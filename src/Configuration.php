@@ -6,6 +6,7 @@ namespace Pollora\AdiTrainer;
 
 use Pollora\Adi\Domain\Exception\InvalidRoutingException;
 use Pollora\Adi\Domain\Model\ModelRef;
+use Pollora\Adi\Domain\Money;
 use Pollora\Adi\Domain\Run\Retention;
 use Pollora\Adi\Infrastructure\Pricing\ConfiguredPricingSource;
 use Pollora\Adi\Infrastructure\Routing\ConfiguredModelRouter;
@@ -52,6 +53,27 @@ final class Configuration
         $prices = (array) apply_filters('pollora/adi_trainer/model_prices', []);
 
         return new ConfiguredPricingSource(array_filter($prices, $this->readable(...), ARRAY_FILTER_USE_BOTH));
+    }
+
+    /**
+     * What all agents together may spend in a month; null when there is no cap. A cap
+     * that cannot be read is logged and taken as zero: nothing is then spent.
+     */
+    public function siteBudget(): ?Money
+    {
+        $budget = apply_filters('pollora/adi_trainer/site_budget', null);
+
+        if ($budget === null) {
+            return null;
+        }
+
+        try {
+            return Money::of($budget);
+        } catch (Throwable $error) {
+            error_log(sprintf('adi-trainer: the site budget cannot be read (%s)', $error::class));
+
+            return Money::zero();
+        }
     }
 
     /**

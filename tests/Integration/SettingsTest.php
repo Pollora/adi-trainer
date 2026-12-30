@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Pollora\Adi\Adi;
 use Pollora\Adi\Domain\Agent\Trigger;
 use Pollora\Adi\Domain\Run\RunStatus;
+use Pollora\AdiTrainer\Configuration;
 use Pollora\AdiTrainer\Runtime;
 
 it('ends a run with a reason when a setting cannot be read', function (array $tiers, array $prices): void {
@@ -35,3 +36,13 @@ it('ends a run with a reason when a setting cannot be read', function (array $ti
     'a price with no input' => [['standard' => ['anthropic/x']], ['anthropic/x' => ['output' => 1]]],
     'a price that is not a number' => [['standard' => ['anthropic/x']], ['anthropic/x' => ['input' => 'free', 'output' => 1]]],
 ]);
+
+it('spends nothing on a site budget it cannot read', function (): void {
+    add_filter('pollora/adi_trainer/site_budget', $set = static fn (): string => 'plenty');
+
+    try {
+        expect((new Configuration)->siteBudget()?->micros)->toBe(0);
+    } finally {
+        remove_filter('pollora/adi_trainer/site_budget', $set);
+    }
+});

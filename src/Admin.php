@@ -29,14 +29,15 @@ final class Admin
     {
         add_menu_page(__('AdiTrainer', 'adi-trainer'), __('AdiTrainer', 'adi-trainer'), Capability::View->value, self::PAGE, '', 'dashicons-superhero');
 
-        $this->page('overview', __('Overview', 'adi-trainer'), Capability::View);
+        $this->page('dashboard', __('Dashboard', 'adi-trainer'), Capability::View);
+        $this->page('agents', __('Agents', 'adi-trainer'), Capability::View);
         $this->page('journal', __('Journal', 'adi-trainer'), Capability::View);
     }
 
     private function page(string $screen, string $title, Capability $capability): void
     {
         // The first page takes the slug of the menu, so that the menu opens it.
-        $slug = $screen === 'overview' ? self::PAGE : self::PAGE.'-'.$screen;
+        $slug = $screen === 'dashboard' ? self::PAGE : self::PAGE.'-'.$screen;
         $suffix = add_submenu_page(self::PAGE, $title, $title, $capability->value, $slug, fn () => $this->render($screen, $title));
 
         if (is_string($suffix)) {
