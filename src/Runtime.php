@@ -7,6 +7,7 @@ namespace Pollora\AdiTrainer;
 use Pollora\Adi\Adi;
 use Pollora\Adi\AgentRegistry;
 use Pollora\Adi\Application\ApplyChangeset;
+use Pollora\Adi\Application\AuthorAgents;
 use Pollora\Adi\Application\CancelRun;
 use Pollora\Adi\Application\ChangeBudgets;
 use Pollora\Adi\Application\ChangeSettings;
@@ -29,12 +30,16 @@ use Pollora\Adi\Domain\Port\RunJournal;
 use Pollora\Adi\Domain\Run\Retention;
 use Pollora\Adi\Infrastructure\Routing\SettingsModelRouter;
 use Pollora\Adi\Infrastructure\WordPress\AbilityToolGateway;
+use Pollora\Adi\Infrastructure\WordPress\AdminAuthoring;
 use Pollora\Adi\Infrastructure\WordPress\AgentAccount;
 use Pollora\Adi\Infrastructure\WordPress\AiClientModelGateway;
 use Pollora\Adi\Infrastructure\WordPress\HookObserver;
 use Pollora\Adi\Infrastructure\WordPress\WordPressDispatcher;
+use Pollora\Adi\Infrastructure\WordPress\WpAbilityCatalog;
+use Pollora\Adi\Infrastructure\WordPress\WpAgentRights;
 use Pollora\Adi\Infrastructure\WordPress\WpChangeReversal;
 use Pollora\Adi\Infrastructure\WordPress\WpdbApprovalStore;
+use Pollora\Adi\Infrastructure\WordPress\WpdbAuthoredAgentStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetLedger;
 use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetSettingsStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbChangesetStore;
@@ -217,6 +222,25 @@ final readonly class Runtime
         set_transient(self::PROVIDERS, $providers, $full ? 10 * MINUTE_IN_SECONDS : 30);
 
         return $providers;
+    }
+
+    public function authoredAgents(): WpdbAuthoredAgentStore
+    {
+        return new WpdbAuthoredAgentStore($this->database);
+    }
+
+    public function authorAgents(): AuthorAgents
+    {
+        return new AuthorAgents(
+            $this->agents(),
+            $this->authoredAgents(),
+            new WpAbilityCatalog,
+            new WpAgentRights,
+            $this->settings(),
+            $this->stopAgents(),
+            AdminAuthoring::allowed(),
+            remove_accents(...),
+        );
     }
 
     public function stopAgents(): StopAgents

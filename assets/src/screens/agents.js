@@ -5,6 +5,7 @@ import { budgetUse, money } from '../format';
 import { Repair, Settings } from '../settings';
 import { statuses } from '../labels';
 import { Answered, Badge, Empty, Meter, Panel } from '../parts';
+import { Author, Authored, Offer } from './author';
 
 function state( agent ) {
 	if ( ! agent.valid ) {
@@ -65,15 +66,18 @@ function lastRun( run ) {
 	);
 }
 
-function Detail( { agent, can, reload } ) {
+function Detail( { agent, can, reload, deleted } ) {
 	const starts = agent.triggers
-		?.map( ( trigger ) => `${ trigger.type } ${ trigger.name }` )
+		?.filter( ( trigger ) => trigger.type !== 'manual' )
+		.map( ( trigger ) => `${ trigger.type } ${ trigger.name }` )
 		.join( ', ' );
 	const rows = [
 		[ __( 'State', 'adi-trainer' ), <StateBadge key="state" agent={ agent } /> ],
 		[
 			__( 'Declared by', 'adi-trainer' ),
-			__( 'The code of the site', 'adi-trainer' ),
+			agent.origin === 'admin'
+				? __( 'This admin', 'adi-trainer' )
+				: __( 'The code of the site', 'adi-trainer' ),
 		],
 		[ __( 'What it may do', 'adi-trainer' ), agent.abilities?.join( ', ' ) ],
 		[
@@ -120,6 +124,9 @@ function Detail( { agent, can, reload } ) {
 					reload={ reload }
 				/>
 			) }
+			{ agent.origin === 'admin' && can.manageAgents && (
+				<Authored agent={ agent } deleted={ deleted } />
+			) }
 			{ agent.settings_unreadable && (
 				<Repair agent={ agent } can={ can } reload={ reload } />
 			) }
@@ -142,26 +149,57 @@ export function Agents( { can } ) {
 	return (
 		<Answered read={ agents }>
 			{ ( list ) => {
+				const [ , action, id ] = opened.match( /^\/(new|edit)\/?(.*)$/ ) ?? [];
+
+				if ( action && can.manageAgents ) {
+					return (
+						<Author
+							id={ id || null }
+							can={ can }
+							done={ ( saved ) => {
+								agents.reload();
+								window.location.hash = saved;
+							} }
+						/>
+					);
+				}
+
 				const agent = list.find( ( one ) => one.id === opened );
 
 				if ( agent ) {
 					return (
-						<Detail agent={ agent } can={ can } reload={ agents.reload } />
+						<Detail
+							key={ agent.id }
+							agent={ agent }
+							can={ can }
+							reload={ agents.reload }
+							deleted={ () => {
+								window.location.hash = '';
+								agents.reload();
+							} }
+						/>
 					);
 				}
 
+				const create = can.manageAgents && <Offer reload={ agents.reload } />;
+
 				return list.length === 0 ? (
-					<Panel>
+					<>
+						{ create }
+						<Panel>
 						<Empty icon="agent" title={ __( 'No agent yet', 'adi-trainer' ) }>
 							<p>
 								{ __(
-									'An agent is an assistant with one job. For now a developer declares it in code: the dashboard shows how.',
+									'An agent is an assistant with one job. Create one here, or have a developer declare it in code.',
 									'adi-trainer'
 								) }
 							</p>
 						</Empty>
 					</Panel>
+					</>
 				) : (
+					<>
+					{ create }
 					<div className="adit-stats">
 						{ list.map( ( one ) => (
 							<div className="adit-stat" key={ one.id }>
@@ -188,6 +226,7 @@ export function Agents( { can } ) {
 							</div>
 						) ) }
 					</div>
+					</>
 				);
 			} }
 		</Answered>

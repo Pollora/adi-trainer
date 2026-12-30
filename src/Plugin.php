@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Pollora\AdiTrainer;
 
 use Pollora\Adi\Infrastructure\WordPress\AgentAccount;
+use Pollora\Adi\Infrastructure\WordPress\AgentSchema;
 use Pollora\Adi\Infrastructure\WordPress\Capabilities;
 use Pollora\Adi\Infrastructure\WordPress\KillSwitchCommand;
 use Pollora\Adi\Infrastructure\WordPress\LedgerSchema;
 use Pollora\Adi\Infrastructure\WordPress\RestActions;
 use Pollora\Adi\Infrastructure\WordPress\RestApi;
+use Pollora\Adi\Infrastructure\WordPress\RestAuthoring;
 use Pollora\Adi\Infrastructure\WordPress\RestBudgets;
 use Pollora\Adi\Infrastructure\WordPress\RestKillSwitch;
 use Pollora\Adi\Infrastructure\WordPress\RestSiteSettings;
@@ -17,6 +19,7 @@ use Pollora\Adi\Infrastructure\WordPress\RunCommand;
 use Pollora\Adi\Infrastructure\WordPress\RunScheduler;
 use Pollora\Adi\Infrastructure\WordPress\RunSchema;
 use Pollora\Adi\Infrastructure\WordPress\Triggers;
+use Pollora\Adi\Infrastructure\WordPress\WpAbilityCatalog;
 
 /**
  * Makes adi run on the site: its tables, its rights, its background work and its
@@ -43,10 +46,12 @@ final class Plugin
         $agents = $runtime->agents();
         // Before anything reads an agent: what the admin changed applies everywhere.
         $agents->useSettings($runtime->settings());
+        $agents->useAuthored($runtime->authoredAgents());
 
         // An update does not fire activation. Each does nothing once up to date.
         (new RunSchema($wpdb))->install();
         (new LedgerSchema($wpdb))->install();
+        (new AgentSchema($wpdb))->install();
         (new Capabilities)->install();
         (new AgentAccount)->register();
 
@@ -60,6 +65,7 @@ final class Plugin
         add_action('rest_api_init', static function () use ($runtime, $agents): void {
             (new RestApi($agents, $runtime->runs(), $runtime->journal(), $runtime->approvals(), $runtime->changesets(), redacted: $runtime->redacted(), budgets: $runtime->budgets(), killSwitch: $runtime->killSwitch(), fourEyes: $runtime->fourEyes(), conversations: $runtime->conversations(), preview: $runtime->preview(), alertPercent: static fn (): int => $runtime->effectiveBudgets()->alertPercent()))->register();
             (new RestBudgets($agents, $runtime->effectiveBudgets(...), $runtime->budgets(...), $runtime->changeBudgets(...), $runtime->models(...)))->register();
+            (new RestAuthoring($agents, $runtime->authorAgents(...), $runtime->authoredAgents(...), static fn (): WpAbilityCatalog => new WpAbilityCatalog))->register();
             (new RestKillSwitch($agents, $runtime->stopAgents(...), $runtime->killSwitch(...)))->register();
             (new RestSiteSettings($agents, $runtime->effectiveSettings(...), $runtime->changeSiteSettings(...), $runtime->providers(...)))->register();
             (new RestActions(
