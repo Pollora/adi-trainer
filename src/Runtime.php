@@ -9,6 +9,7 @@ use Pollora\Adi\AgentRegistry;
 use Pollora\Adi\Application\ApplyChangeset;
 use Pollora\Adi\Application\CancelRun;
 use Pollora\Adi\Application\DecideApproval;
+use Pollora\Adi\Application\EstimateTask;
 use Pollora\Adi\Application\ExecuteRun;
 use Pollora\Adi\Application\ObservedRunJournal;
 use Pollora\Adi\Application\PurgeRuns;
@@ -87,7 +88,7 @@ final readonly class Runtime
             $this->agents(),
             $this->runs(),
             $this->journal(),
-            new WpdbConversationStore($this->database),
+            $this->conversations(),
             $this->configuration->router(),
             new AiClientModelGateway,
             $this->tools(),
@@ -141,6 +142,26 @@ final readonly class Runtime
     public function killSwitch(): WpdbKillSwitch
     {
         return new WpdbKillSwitch($this->database);
+    }
+
+    public function estimate(): EstimateTask
+    {
+        return new EstimateTask($this->agents(), $this->configuration->router(), $this->configuration->prices(), $this->tools(), $this->runs());
+    }
+
+    public function fourEyes(): bool
+    {
+        return $this->configuration->fourEyes();
+    }
+
+    public function conversations(): WpdbConversationStore
+    {
+        return new WpdbConversationStore($this->database);
+    }
+
+    public function preview(): AbilityToolGateway
+    {
+        return $this->tools();
     }
 
     public function cancel(): CancelRun
