@@ -136,9 +136,21 @@ export function Dashboard( { can } ) {
 								agent.valid && agent.settings.enabled && ! agent.stopped
 						).length;
 
+						// First when agents are stopped, so that resuming is at hand.
+						const stop = can.killSwitch && (
+							<EmergencyStop
+								stopped={ site.stopped }
+								onChange={ () => {
+									status.reload();
+									agents.reload();
+								} }
+							/>
+						);
+
 						return (
 							<>
 								<Month site={ site } can={ can } />
+								{ site.stopped && stop }
 								{ can.setup && can.manageAgents && ever.data && (
 									<Setup
 										setup={ can.setup }
@@ -215,15 +227,7 @@ export function Dashboard( { can } ) {
 											: __( 'Agents may work.', 'adi-trainer' ) }
 									</Stat>
 								</div>
-								{ can.killSwitch && (
-									<EmergencyStop
-										stopped={ site.stopped }
-										onChange={ () => {
-											status.reload();
-											agents.reload();
-										} }
-									/>
-								) }
+								{ ! site.stopped && stop }
 							</>
 						);
 					} }
