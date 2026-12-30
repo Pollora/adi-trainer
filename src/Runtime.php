@@ -91,7 +91,7 @@ final readonly class Runtime
             $this->configuration->router(),
             new AiClientModelGateway,
             $this->tools(),
-            new WpdbBudgetLedger($this->database),
+            $this->budgets(),
             $this->configuration->prices(),
             new WpdbKillSwitch($this->database),
             $this->approvals(),
@@ -131,6 +131,16 @@ final readonly class Runtime
     public function undo(): UndoRun
     {
         return new UndoRun($this->runs(), $this->journal(), $this->changesets(), new WpChangeReversal, new AgentAccount);
+    }
+
+    public function budgets(): WpdbBudgetLedger
+    {
+        return new WpdbBudgetLedger($this->database, $this->configuration->siteBudget());
+    }
+
+    public function killSwitch(): WpdbKillSwitch
+    {
+        return new WpdbKillSwitch($this->database);
     }
 
     public function cancel(): CancelRun

@@ -48,3 +48,55 @@ export function asText( value, limit = 5000 ) {
 
 	return text.length > limit ? `${ text.slice( 0, limit ) }…` : text;
 }
+
+/** Midnight today where the browser is. */
+export function startOfDay( now = new Date() ) {
+	const day = new Date( now );
+	day.setHours( 0, 0, 0, 0 );
+
+	return day.toISOString();
+}
+
+/** What a budget has left to say: how much of it is taken, and whether it is nearly gone. */
+export function budgetUse( { spent_micros, reserved_micros, cap_micros } ) {
+	const used = spent_micros + reserved_micros;
+
+	if ( cap_micros === null ) {
+		return { used, share: null, near: false };
+	}
+
+	const share = cap_micros === 0 ? 1 : used / cap_micros;
+
+	return { used, share, near: share >= 0.8 };
+}
+
+/** What deserves a look, from the status of the site and its agents. */
+export function alerts( status, agents ) {
+	const found = [];
+
+	if ( status.stopped ) {
+		found.push( { kind: 'stopped' } );
+	}
+
+	for ( const state of [ 'failed', 'budget_exceeded', 'timed_out' ] ) {
+		if ( status.runs[ state ] > 0 ) {
+			found.push( { kind: state, count: status.runs[ state ] } );
+		}
+	}
+
+	if ( budgetUse( status.month ).near ) {
+		found.push( { kind: 'site_budget' } );
+	}
+
+	for ( const agent of agents ) {
+		if ( ! agent.valid ) {
+			found.push( { kind: 'invalid', agent: agent.id } );
+		} else if ( agent.stopped ) {
+			found.push( { kind: 'agent_stopped', agent: agent.id } );
+		} else if ( agent.month && budgetUse( agent.month ).near ) {
+			found.push( { kind: 'agent_budget', agent: agent.id } );
+		}
+	}
+
+	return found;
+}

@@ -18,7 +18,7 @@ it('asks for the right to view on its page', function (string $role, bool $allow
     expect($entry[1])->toBe('adi_view')->and(current_user_can($entry[1]))->toBe($allowed);
 })->with([['administrator', true], ['subscriber', false]]);
 
-it('gives the journal its own page', function (): void {
+it('gives each screen its own page', function (): void {
     global $menu, $submenu;
 
     require_once ABSPATH.'wp-admin/includes/plugin.php';
@@ -26,7 +26,7 @@ it('gives the journal its own page', function (): void {
     wp_set_current_user(userWithRole('administrator'));
     do_action('admin_menu');
 
-    expect(array_column($submenu['adi-trainer'], 1, 2))->toMatchArray(['adi-trainer' => 'adi_view', 'adi-trainer-journal' => 'adi_view']);
+    expect(array_column($submenu['adi-trainer'], 1, 2))->toMatchArray(['adi-trainer' => 'adi_view', 'adi-trainer-agents' => 'adi_view', 'adi-trainer-journal' => 'adi_view']);
 });
 
 it('loads its application on its page only', function (): void {
