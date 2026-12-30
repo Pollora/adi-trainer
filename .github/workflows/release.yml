@@ -60,6 +60,8 @@ jobs:
           header=$(grep -m1 '^ \* Version:' adi-trainer.php | sed 's/.*Version: *//')
           [[ "$TAG" == "v$header" ]] || { echo "::error::tag $TAG does not match the plugin header version $header"; exit 1; }
 
+      - run: npm test
+
       - run: bin/build-release.sh
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

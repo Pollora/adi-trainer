@@ -3,9 +3,11 @@
 	"private": true,
 	"license": "MIT",
 	"scripts": {
-		"build": "node build.mjs"
+		"build": "node build.mjs",
+		"test": "node --test tests/js/*.test.mjs"
 	},
 	"devDependencies": {
 		"esbuild": "^0.28.2"
-	}
+	},
+	"type": "module"
 }

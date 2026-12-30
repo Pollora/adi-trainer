@@ -1,0 +1,44 @@
+import apiFetch from '@wordpress/api-fetch';
+import { useCallback, useEffect, useState } from '@wordpress/element';
+
+/**
+ * A read of adi/v1: what it answered, why it failed, and how to read it again.
+ * A null path reads nothing.
+ */
+export function useRead( path ) {
+	const [ state, setState ] = useState( {} );
+	const [ turn, setTurn ] = useState( 0 );
+
+	useEffect( () => {
+		// An answer to a question that is no longer asked is dropped.
+		let asked = true;
+		setState( {} );
+
+		if ( path === null ) {
+			return;
+		}
+
+		apiFetch( { path: `/adi/v1${ path }`, parse: false } )
+			.then( async ( response ) => ( {
+				data: await response.json(),
+				pages: Number( response.headers.get( 'X-WP-TotalPages' ) ),
+			} ) )
+			.catch( async ( failure ) => ( {
+				error:
+					( await failure.json?.().catch( () => null ) )?.message ??
+					failure.message ??
+					String( failure.status ),
+			} ) )
+			.then( ( answer ) => asked && setState( answer ) );
+
+		return () => {
+			asked = false;
+		};
+	}, [ path, turn ] );
+
+	return { ...state, reload: useCallback( () => setTurn( ( n ) => n + 1 ), [] ) };
+}
+
+export function post( path ) {
+	return apiFetch( { path: `/adi/v1${ path }`, method: 'POST' } );
+}
