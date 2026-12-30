@@ -190,11 +190,11 @@ function Models( { data, prices, can, save, busy } ) {
 			{ data.providers.length === 0 && (
 				<Empty
 					icon="plug"
-					title={ __( 'No AI provider is connected', 'adi-trainer' ) }
+					title={ __( 'No AI provider answers', 'adi-trainer' ) }
 				>
 					<p>
 						{ __(
-							'Connect the company whose AI you want to use; its models then appear here.',
+							'Connect the company whose AI you want to use; its models then appear here. If you already did, check its key.',
 							'adi-trainer'
 						) }
 					</p>
