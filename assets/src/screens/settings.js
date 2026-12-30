@@ -73,6 +73,7 @@ function Level( { tier, data, prices, save, busy } ) {
 	const [ title, intro ] = levels()[ tier ];
 	const { models, source } = data.tiers[ tier ];
 	const locked = source === 'code';
+	const asked = data.agents.some( ( agent ) => agent.tier === tier );
 	const options = modelOptions( data.providers, models );
 	const change = ( next ) => save( { tiers: { [ tier ]: next } } );
 
@@ -101,8 +102,10 @@ function Level( { tier, data, prices, save, busy } ) {
 			</div>
 			<div className="adit-row__choice">
 				{ models.length === 0 && (
-					<Badge tone="warn">
-						{ __( 'No model: agents cannot work', 'adi-trainer' ) }
+					<Badge tone={ asked ? 'warn' : 'quiet' }>
+						{ asked
+							? __( 'No model: agents cannot work', 'adi-trainer' )
+							: __( 'Not needed yet', 'adi-trainer' ) }
 					</Badge>
 				) }
 				<ol className="adit-chosen">
@@ -428,9 +431,9 @@ function Choices( { can } ) {
 		setError( '' );
 
 		try {
-			await post( '/settings', data );
+			// Lists are sent whole: the next change must start from what was saved.
+			settings.replace( await post( '/settings', data ) );
 			setSaved( ( count ) => count + 1 );
-			settings.reload();
 			budgets.reload();
 		} catch ( failure ) {
 			setError( failure.message );

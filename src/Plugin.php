@@ -54,7 +54,7 @@ final class Plugin
         (new Admin(new Setup($runtime)))->register();
         (new Triggers($agents, $runtime->start(...)))->register();
         (new RunCommand($agents, $runtime->start(...)))->register();
-        (new KillSwitchCommand($runtime->stopAgents(...)))->register();
+        (new KillSwitchCommand($runtime->stopAgents(...), $runtime->killSwitch(...)))->register();
 
         // Built with the API: the stores and the retention are not needed before.
         add_action('rest_api_init', static function () use ($runtime, $agents): void {

@@ -139,6 +139,8 @@ export function Dashboard( { can } ) {
 						// First when agents are stopped, so that resuming is at hand.
 						const stop = can.killSwitch && (
 							<EmergencyStop
+								// One key, so that what it has to say survives its move.
+								key="stop"
 								stopped={ site.stopped }
 								onChange={ () => {
 									status.reload();

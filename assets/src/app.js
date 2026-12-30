@@ -45,7 +45,7 @@ const purposes = () => ( {
 		'adi-trainer'
 	),
 	settings: __(
-		'Choose the AI models, where your data may go and what is kept. Changes apply to the next runs.',
+		'Choose the AI models, where your data may go and what is kept. A new model or provider applies from the next run.',
 		'adi-trainer'
 	),
 } );
