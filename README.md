@@ -24,6 +24,10 @@ The WordPress admin for [pollora/adi](https://github.com/Pollora/adi): assign ta
 | Settings | Model tiers, providers per data sensitivity, retention, kill switch |
 | Evaluations | Quality and cost per model, routing suggestions |
 
+## Screens
+
+The AdiTrainer menu appears for whoever holds `adi_view`. A release ships it built; from a checkout, run `npm ci && npm run build`. A Composer install needs the same step.
+
 ## Settings
 
 Until a settings screen exists, a site chooses its models with filters. The plugin names none: with no model and price, a run fails and says why.

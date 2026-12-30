@@ -45,6 +45,7 @@ final class Plugin
         (new AgentAccount)->register();
 
         self::scheduler($runtime)->register();
+        (new Admin)->register();
         (new Triggers($agents, $runtime->start(...)))->register();
         (new RunCommand($agents, $runtime->start(...)))->register();
 

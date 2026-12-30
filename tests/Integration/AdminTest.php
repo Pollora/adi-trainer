@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__.'/users.php';
+
+it('asks for the right to view on its page', function (string $role, bool $allowed): void {
+    global $menu, $submenu;
+
+    require_once ABSPATH.'wp-admin/includes/plugin.php';
+    [$menu, $submenu] = [[], []];
+    wp_set_current_user(userWithRole($role));
+    do_action('admin_menu');
+
+    // WordPress lists every page, and shows one only to who holds what its entry asks.
+    $entry = array_column($menu, null, 2)['adi-trainer'];
+
+    expect($entry[1])->toBe('adi_view')->and(current_user_can($entry[1]))->toBe($allowed);
+})->with([['administrator', true], ['subscriber', false]]);
+
+it('loads its application on its page only', function (): void {
+    global $menu, $submenu;
+
+    require_once ABSPATH.'wp-admin/includes/admin.php';
+    [$menu, $submenu] = [[], []];
+    wp_set_current_user(userWithRole('administrator'));
+    do_action('admin_menu');
+    // Core listens to the same action and reads the screen.
+    set_current_screen('index');
+
+    do_action('admin_enqueue_scripts', 'index.php');
+    expect(wp_script_is('adi-trainer'))->toBeFalse();
+
+    do_action('admin_enqueue_scripts', 'toplevel_page_adi-trainer');
+    // The build is not there in every job: the page then says so, and loads nothing.
+    expect(wp_script_is('adi-trainer'))->toBe(is_file(dirname(__DIR__, 2).'/build/index.asset.php'));
+});

@@ -9,11 +9,7 @@ use Pollora\Adi\Infrastructure\WordPress\RunScheduler;
 use Pollora\AdiTrainer\Plugin;
 use Pollora\AdiTrainer\Runtime;
 
-/** A user of the role, created for the test that asks for it. */
-function userWithRole(string $role): int
-{
-    return (int) wp_insert_user(['user_login' => $role.'-'.bin2hex(random_bytes(6)), 'user_pass' => wp_generate_password(), 'role' => $role]);
-}
+require_once __DIR__.'/users.php';
 
 function restStatus(string $method, string $route, int $userId): int
 {
