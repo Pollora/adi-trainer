@@ -6,7 +6,7 @@ import {
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useMemo, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
 import {
@@ -14,6 +14,7 @@ import {
 	modelOptions,
 	retentionChange,
 	retentionForm,
+	startOfDay,
 } from '../format';
 import { Answered, Badge, Empty, Failure, Panel } from '../parts';
 import { EmergencyStop } from '../stop';
@@ -496,7 +497,9 @@ function Choices( { can } ) {
 }
 
 function Stop() {
-	const status = useRead( '/status' );
+	// Read once, so that the question does not change at each render.
+	const since = useMemo( () => startOfDay(), [] );
+	const status = useRead( `/status?since=${ encodeURIComponent( since ) }` );
 
 	return (
 		<Answered read={ status }>
