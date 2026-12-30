@@ -40,6 +40,8 @@ php -r 'exit(hash_file("sha256", $argv[1]) === $argv[2] ? 0 : 1);' "$strauss" "$
 
 # It maps the original names back onto the prefixed ones, which undoes the prefixing.
 rm -f "$stage/vendor/composer/autoload_aliases.php"
+# The install wrote one: noise in a plugin directory.
+rm -f "$stage/composer.lock"
 
 php "$root/bin/check-release.php" "$stage"
 
