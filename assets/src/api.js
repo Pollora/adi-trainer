@@ -40,8 +40,16 @@ export function useRead( path ) {
 
 	const reload = useCallback( () => setTurn( ( n ) => n + 1 ), [] );
 
+	// What a write answered is shown at once, so that the next change starts from it.
+	const replace = useCallback(
+		( data ) => setState( { data, path } ),
+		[ path ]
+	);
+
 	// What answered another question is never given for this one.
-	return state.path === path ? { ...state, reload } : { reload };
+	return state.path === path
+		? { ...state, reload, replace }
+		: { reload, replace };
 }
 
 export function post( path, data ) {

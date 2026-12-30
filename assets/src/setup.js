@@ -3,10 +3,6 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Icon } from './icons';
 import { Badge, Panel } from './parts';
 
-const modelsSnippet = `add_filter('pollora/adi_trainer/model_tiers', fn (): array => [
-    'standard' => ['provider/model-name'],
-]);`;
-
 const agentSnippet = `use Pollora\\Adi\\Adi;
 
 add_action('init', function (): void {
@@ -34,8 +30,8 @@ function steps( { setup, status, list, hasRun, can } ) {
 				'The provider is the company whose AI your agents use. You need an account with it and its key, entered once in WordPress.',
 				'adi-trainer'
 			),
-			link: setup.connectorsUrl && {
-				url: setup.connectorsUrl,
+			link: can.connectorsUrl && {
+				url: can.connectorsUrl,
 				label: __( 'Open the connectors', 'adi-trainer' ),
 			},
 		},
@@ -45,10 +41,13 @@ function steps( { setup, status, list, hasRun, can } ) {
 			done: setup.models.length > 0,
 			title: __( 'Choose the AI models', 'adi-trainer' ),
 			text: __(
-				'For now a developer names the models in the code of the site. Give them these lines.',
+				'Pick, in the list of your provider, the model agents use. “Everyday” is the one to choose first.',
 				'adi-trainer'
 			),
-			snippet: modelsSnippet,
+			link: {
+				url: 'admin.php?page=adi-trainer-settings',
+				label: __( 'Choose the models', 'adi-trainer' ),
+			},
 		},
 		{
 			id: 'prices',

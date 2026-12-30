@@ -4,43 +4,38 @@ declare(strict_types=1);
 
 namespace Pollora\AdiTrainer;
 
-use Pollora\Adi\Domain\Exception\InvalidRoutingException;
 use Pollora\Adi\Domain\Model\ModelRef;
 use Pollora\Adi\Domain\Money;
 use Pollora\Adi\Domain\Run\Retention;
 use Pollora\Adi\Infrastructure\Pricing\ConfiguredPricingSource;
-use Pollora\Adi\Infrastructure\Routing\ConfiguredModelRouter;
 use Throwable;
 
 /**
  * What a site sets by filter, read when it is needed so that a theme can set it.
- * No model is named here: a site without any runs no agent.
+ * No model is named here: a site without any, here or in the admin, runs no agent.
  */
 final class Configuration
 {
     /**
-     * The models of each tier, as `provider/model`, the preferred one first, and the
-     * providers each data sensitivity may reach. Personal data goes nowhere until
-     * providers are listed for it. A setting adi refuses is logged and no model is
-     * used: a run then ends with its reason rather than staying queued.
+     * The models of each tier a filter names, as `provider/model`, the preferred one
+     * first. A tier left out is chosen from the admin.
+     *
+     * @return array<string, list<string>>
      */
-    public function router(): ConfiguredModelRouter
+    public function codeTiers(): array
     {
-        /** @var array<string, list<string>> $tiers */
-        $tiers = (array) apply_filters('pollora/adi_trainer/model_tiers', []);
-        /** @var array<string, list<string>> $providers */
-        $providers = (array) apply_filters('pollora/adi_trainer/providers_by_sensitivity', []);
+        return array_filter($this->lists('pollora/adi_trainer/model_tiers'));
+    }
 
-        // A filter may hand anything: what is not a name is no model.
-        $tiers = array_map(static fn (mixed $models): array => array_values(array_filter((array) $models, is_string(...))), $tiers);
-
-        try {
-            return new ConfiguredModelRouter($tiers, $providers);
-        } catch (InvalidRoutingException $error) {
-            error_log('adi-trainer: the model settings are refused: '.$error->getMessage());
-
-            return new ConfiguredModelRouter([]);
-        }
+    /**
+     * The providers each data sensitivity may reach, where a filter says it: an empty
+     * list is none. A sensitivity left out is chosen from the admin.
+     *
+     * @return array<string, list<string>>
+     */
+    public function codeProviders(): array
+    {
+        return $this->lists('pollora/adi_trainer/providers_by_sensitivity');
     }
 
     /**
@@ -77,10 +72,14 @@ final class Configuration
     }
 
     /**
-     * How long what a run held is kept.
+     * How long what a run held is kept, when a filter says it; null lets the admin choose.
      */
-    public function retention(): Retention
+    public function codeRetention(): ?Retention
     {
+        if (! has_filter('pollora/adi_trainer/retention')) {
+            return null;
+        }
+
         $retention = apply_filters('pollora/adi_trainer/retention', new Retention);
 
         return $retention instanceof Retention ? $retention : new Retention;
@@ -92,6 +91,22 @@ final class Configuration
     public function fourEyes(): bool
     {
         return (bool) apply_filters('pollora/adi_trainer/four_eyes', false);
+    }
+
+    /**
+     * A filter may hand anything: what is not a name is left out.
+     *
+     * @return array<string, list<string>>
+     */
+    private function lists(string $filter): array
+    {
+        $lists = [];
+
+        foreach ((array) apply_filters($filter, []) as $key => $names) {
+            $lists[(string) $key] = array_values(array_filter((array) $names, is_string(...)));
+        }
+
+        return $lists;
     }
 
     private function readable(mixed $price, string $name): bool

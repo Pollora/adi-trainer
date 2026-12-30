@@ -21,7 +21,7 @@ The WordPress admin for [pollora/adi](https://github.com/Pollora/adi): assign ta
 | Journal | Every run, with cancel and undo |
 | Missions | Multi-agent missions, their diagram and progress |
 | Budgets | Envelopes, consumption, alert thresholds, price overrides |
-| Settings | Model tiers, providers per data sensitivity, retention, kill switch |
+| Settings | Models of each level, providers per kind of data, retention, emergency stop |
 | Evaluations | Quality and cost per model, routing suggestions |
 
 ## Install
@@ -41,7 +41,9 @@ The AdiTrainer menu appears for whoever holds `adi_view`. A release ships it bui
 
 The Budgets screen sets the monthly budget of the site, the warning level and the price of each model; what a filter sets wins and is shown as set in code. The screens take the colours of the admin colour scheme of each person.
 
-Until a settings screen exists, a site chooses its models with filters. The plugin names none: with no model and price, a run fails and says why.
+The Settings screen chooses the models of each level, among those of the connected providers that can call tools, the providers each kind of data may reach, and how long content is kept. It also stops all agents, for who holds `adi_kill_switch`; so does the dashboard, `wp adi stop` and `wp adi resume`. The plugin names no model: with no model and price, a run fails and says why.
+
+A filter sets the same things in code, and then wins over the screen:
 
 ```php
 add_filter('pollora/adi_trainer/model_tiers', fn (): array => [
@@ -56,10 +58,10 @@ add_filter('pollora/adi_trainer/model_prices', fn (): array => [
 
 | Filter | Value | Default |
 | --- | --- | --- |
-| `pollora/adi_trainer/model_tiers` | Models of each tier, the preferred one first | none |
+| `pollora/adi_trainer/model_tiers` | Models of a tier, the preferred one first | chosen in Settings |
 | `pollora/adi_trainer/model_prices` | Price of each model; one with no price is not called | none |
-| `pollora/adi_trainer/providers_by_sensitivity` | Providers each data sensitivity may reach | personal data goes nowhere |
-| `pollora/adi_trainer/retention` | A `Pollora\Adi\Domain\Run\Retention` | 30 days, changesets 90 |
+| `pollora/adi_trainer/providers_by_sensitivity` | Providers a data sensitivity may reach | chosen in Settings; personal data goes nowhere |
+| `pollora/adi_trainer/retention` | A `Pollora\Adi\Domain\Run\Retention` | chosen in Settings; 30 days, changesets 90 |
 | `pollora/adi_trainer/site_budget` | What all agents together may spend in a month | no cap |
 | `pollora/adi_trainer/four_eyes` | Refuse approval to whoever asked for the run | `false` |
 

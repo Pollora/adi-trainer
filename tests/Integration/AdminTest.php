@@ -82,3 +82,38 @@ it('charges runs with what the admin saved for the budgets', function (): void {
     delete_option('adi_budget_settings');
     remove_filter('pollora/adi_trainer/model_tiers', $tiers);
 });
+
+it('routes by the models saved for the site, a filter winning', function (): void {
+    global $wpdb;
+
+    $runtime = new Runtime($wpdb);
+    delete_option('adi_site_settings');
+
+    expect($runtime->models())->toBe([]);
+
+    $runtime->changeSiteSettings()->change(['tiers' => ['standard' => ['it/saved']]], 1);
+
+    expect($runtime->models())->toBe(['it/saved']);
+
+    add_filter('pollora/adi_trainer/model_tiers', $tiers = static fn (): array => ['standard' => ['it/code']]);
+
+    expect($runtime->models())->toBe(['it/code']);
+
+    remove_filter('pollora/adi_trainer/model_tiers', $tiers);
+    delete_option('adi_site_settings');
+});
+
+it('erases nothing and shows no content while the settings cannot be read', function (): void {
+    global $wpdb;
+
+    $runtime = new Runtime($wpdb);
+    update_option('adi_site_settings', '{broken', false);
+
+    expect($runtime->redacted())->toBeTrue()
+        ->and($runtime->models())->toBe([])
+        ->and((new ReflectionProperty($runtime->purge(), 'retention'))->getValue($runtime->purge())->days)->toBe(36500);
+
+    delete_option('adi_site_settings');
+
+    expect((new ReflectionProperty($runtime->purge(), 'retention'))->getValue($runtime->purge())->days)->toBe(30);
+});
