@@ -153,3 +153,16 @@ export function settingsChanges( settings, form ) {
 
 	return changes;
 }
+
+/** The arguments typed by a person; null unless they are a JSON object. */
+export function argumentsFrom( typed ) {
+	try {
+		const value = JSON.parse( typed );
+
+		return value && typeof value === 'object' && ! Array.isArray( value )
+			? value
+			: null;
+	} catch {
+		return null;
+	}
+}

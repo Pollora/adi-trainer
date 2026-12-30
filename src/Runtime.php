@@ -13,6 +13,7 @@ use Pollora\Adi\Application\DecideApproval;
 use Pollora\Adi\Application\EstimateTask;
 use Pollora\Adi\Application\ExecuteRun;
 use Pollora\Adi\Application\ObservedRunJournal;
+use Pollora\Adi\Application\PreviewEdit;
 use Pollora\Adi\Application\PurgeRuns;
 use Pollora\Adi\Application\RedactedRunJournal;
 use Pollora\Adi\Application\SettleRun;
@@ -113,7 +114,7 @@ final readonly class Runtime
 
     public function decide(): DecideApproval
     {
-        return new DecideApproval($this->runs(), $this->journal(), $this->approvals(), new AgentAccount, $this->settlement(), fourEyes: $this->configuration->fourEyes());
+        return new DecideApproval($this->runs(), $this->journal(), $this->approvals(), new AgentAccount, $this->settlement(), fourEyes: $this->configuration->fourEyes(), review: $this->tools());
     }
 
     public function apply(): ApplyChangeset
@@ -174,6 +175,11 @@ final readonly class Runtime
     public function changeSettings(): ChangeSettings
     {
         return new ChangeSettings($this->agents(), $this->settings());
+    }
+
+    public function previewEdit(): PreviewEdit
+    {
+        return new PreviewEdit($this->approvals(), $this->runs(), $this->tools(), $this->tools());
     }
 
     public function cancel(): CancelRun
