@@ -91,6 +91,8 @@ function Detail( { agent, can, reload, deleted } ) {
 						'It only proposes: nothing changes until you apply it',
 						'adi-trainer'
 				  )
+				: agent.settings?.approval === 'writes'
+				? __( 'It asks for your approval first', 'adi-trainer' )
 				: __( 'It makes the change', 'adi-trainer' ),
 		],
 		[ __( 'Spent this month', 'adi-trainer' ), month( agent ) ],
