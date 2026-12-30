@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pollora\AdiTrainer;
+
+use Pollora\Adi\Infrastructure\WordPress\AgentAccount;
+use Pollora\Adi\Infrastructure\WordPress\Capabilities;
+use Pollora\Adi\Infrastructure\WordPress\LedgerSchema;
+use Pollora\Adi\Infrastructure\WordPress\RestActions;
+use Pollora\Adi\Infrastructure\WordPress\RestApi;
+use Pollora\Adi\Infrastructure\WordPress\RunCommand;
+use Pollora\Adi\Infrastructure\WordPress\RunScheduler;
+use Pollora\Adi\Infrastructure\WordPress\RunSchema;
+use Pollora\Adi\Infrastructure\WordPress\Triggers;
+
+/**
+ * Makes adi run on the site: its tables, its rights, its background work and its
+ * REST API, which is all the screens talk to.
+ */
+final class Plugin
+{
+    private static bool $booted = false;
+
+    /**
+     * Once per request, when plugins are loaded.
+     */
+    public static function boot(): void
+    {
+        global $wpdb;
+
+        if (self::$booted) {
+            return;
+        }
+
+        self::$booted = true;
+        $configuration = new Configuration;
+        $runtime = new Runtime($wpdb, $configuration);
+        $agents = $runtime->agents();
+
+        // An update does not fire activation. Each does nothing once up to date.
+        (new RunSchema($wpdb))->install();
+        (new LedgerSchema($wpdb))->install();
+        (new Capabilities)->install();
+        (new AgentAccount)->register();
+
+        self::scheduler($runtime)->register();
+        (new Triggers($agents, $runtime->start(...)))->register();
+        (new RunCommand($agents, $runtime->start(...)))->register();
+
+        // Built with the API: the stores and the retention are not needed before.
+        add_action('rest_api_init', static function () use ($runtime, $agents): void {
+            (new RestApi($agents, $runtime->runs(), $runtime->journal(), $runtime->approvals(), $runtime->changesets()))->register();
+            (new RestActions(
+                $agents,
+                $runtime->runs(),
+                $runtime->approvals(),
+                start: $runtime->start(...),
+                decide: $runtime->decide(...),
+                apply: $runtime->apply(...),
+                undo: $runtime->undo(...),
+            ))->register();
+        }, 5);
+    }
+
+    /**
+     * Nothing runs once the plugin is off. Runs, their history and the rights stay.
+     */
+    public static function deactivate(): void
+    {
+        global $wpdb;
+
+        $runtime = new Runtime($wpdb);
+
+        self::scheduler($runtime)->unschedule();
+        (new Triggers($runtime->agents(), $runtime->start(...)))->unschedule();
+    }
+
+    private static function scheduler(Runtime $runtime): RunScheduler
+    {
+        return new RunScheduler($runtime->execute(...), $runtime->sweep(...), $runtime->purge(...));
+    }
+}

@@ -24,6 +24,33 @@ The WordPress admin for [pollora/adi](https://github.com/Pollora/adi): assign ta
 | Settings | Model tiers, providers per data sensitivity, retention, kill switch |
 | Evaluations | Quality and cost per model, routing suggestions |
 
+## Settings
+
+Until a settings screen exists, a site chooses its models with filters. The plugin names none: with no model and price, a run fails and says why.
+
+```php
+add_filter('pollora/adi_trainer/model_tiers', fn (): array => [
+    'standard' => ['anthropic/claude-sonnet-5-6'],
+]);
+
+// Per million tokens, in the currency your budgets are written in.
+add_filter('pollora/adi_trainer/model_prices', fn (): array => [
+    'anthropic/claude-sonnet-5-6' => ['input' => 2, 'output' => 10],
+]);
+```
+
+| Filter | Value | Default |
+| --- | --- | --- |
+| `pollora/adi_trainer/model_tiers` | Models of each tier, the preferred one first | none |
+| `pollora/adi_trainer/model_prices` | Price of each model; one with no price is not called | none |
+| `pollora/adi_trainer/providers_by_sensitivity` | Providers each data sensitivity may reach | personal data goes nowhere |
+| `pollora/adi_trainer/retention` | A `Pollora\Adi\Domain\Run\Retention` | 30 days, changesets 90 |
+| `pollora/adi_trainer/four_eyes` | Refuse approval to whoever asked for the run | `false` |
+
+The provider and its key are set up in WordPress, with the provider plugin of your choice. Agents are declared with `Pollora\Adi\Adi::agent()`, before the end of `init`.
+
+Runs are carried in the background by WP-Cron, or by Action Scheduler when a plugin brings it.
+
 ## Rights
 
 Dedicated capabilities (`adi_view`, `adi_run_tasks`, `adi_approve`, `adi_manage_agents`, `adi_manage_budgets`, `adi_kill_switch`) separate who configures agents from who approves their changes. A four-eyes option forbids approving a task you started yourself.

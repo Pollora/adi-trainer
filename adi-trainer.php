@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Plugin Name: AdiTrainer
  * Plugin URI: https://github.com/Pollora/adi-trainer
@@ -11,16 +12,32 @@
  * License: MIT
  * Text Domain: adi-trainer
  * Domain Path: /languages
- *
- * @package Pollora\AdiTrainer
  */
 
 declare(strict_types=1);
+
+use Pollora\Adi\Adi;
+use Pollora\AdiTrainer\Plugin;
 
 if (! defined('ABSPATH')) {
     exit;
 }
 
+// A release ships its libraries; a site managed with Composer already has them.
 if (is_file(__DIR__.'/vendor/autoload.php')) {
     require_once __DIR__.'/vendor/autoload.php';
 }
+
+if (! class_exists(Plugin::class) || ! class_exists(Adi::class)) {
+    add_action('admin_notices', static function (): void {
+        printf(
+            '<div class="notice notice-error"><p>%s</p></div>',
+            esc_html__('AdiTrainer is missing its libraries: install the release archive, or require pollora/adi-trainer with Composer.', 'adi-trainer'),
+        );
+    });
+
+    return;
+}
+
+add_action('plugins_loaded', Plugin::boot(...));
+register_deactivation_hook(__FILE__, Plugin::deactivate(...));
