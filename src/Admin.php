@@ -74,6 +74,9 @@ final class Admin
         wp_add_inline_script(self::HANDLE, 'window.adiTrainer = '.wp_json_encode([
             'approve' => user_can($user, Capability::Approve->value),
             'runTasks' => user_can($user, Capability::RunTasks->value),
+            'manageAgents' => user_can($user, Capability::ManageAgents->value),
+            'manageBudgets' => user_can($user, Capability::ManageBudgets->value),
+            'schedules' => array_map(static fn (array $schedule): string => $schedule['display'], wp_get_schedules()),
         ]).';', 'before');
         wp_enqueue_style('wp-components');
     }

@@ -100,3 +100,56 @@ export function alerts( status, agents ) {
 
 	return found;
 }
+
+/** An amount typed by a person, in millionths; null when empty, undefined when unreadable. */
+export function micros( typed ) {
+	const text = typed.trim().replace( ',', '.' );
+
+	if ( text === '' ) {
+		return null;
+	}
+
+	return /^\d{1,9}(\.\d{1,6})?$/.test( text )
+		? Math.round( Number( text ) * 1e6 )
+		: undefined;
+}
+
+/** The form of the settings of an agent, as it starts. */
+export function settingsForm( settings ) {
+	const amount = ( value ) => ( value === null ? '' : String( value / 1e6 ) );
+
+	return {
+		enabled: settings.enabled,
+		schedule: settings.schedule,
+		approval: settings.approval,
+		run: amount( settings.run_micros ),
+		month: amount( settings.month_micros ),
+	};
+}
+
+/**
+ * What to send: the fields that differ from what applies now, and nothing else, so
+ * that the rest stays as the code says. Null when an amount cannot be read.
+ */
+export function settingsChanges( settings, form ) {
+	const changes = {};
+
+	for ( const field of [ 'enabled', 'schedule', 'approval' ] ) {
+		if ( form[ field ] !== settings[ field ] ) {
+			changes[ field ] = form[ field ];
+		}
+	}
+
+	const run = micros( form.run );
+	const month = micros( form.month );
+
+	if ( run === undefined || month === undefined ) {
+		return null;
+	}
+
+	if ( run !== settings.run_micros || month !== settings.month_micros ) {
+		changes.budget = { run_micros: run, month_micros: month };
+	}
+
+	return changes;
+}

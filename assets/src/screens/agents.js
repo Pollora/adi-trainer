@@ -3,12 +3,17 @@ import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { useRead } from '../api';
 import { budgetUse, money } from '../format';
+import { Settings } from '../settings';
 import { statuses } from '../labels';
 import { Answered } from '../parts';
 
 function state( agent ) {
 	if ( ! agent.valid ) {
 		return __( 'Declared wrong', 'adi-trainer' );
+	}
+
+	if ( ! agent.settings.enabled ) {
+		return __( 'Switched off', 'adi-trainer' );
 	}
 
 	return agent.stopped
@@ -47,7 +52,7 @@ function lastRun( run ) {
 	);
 }
 
-function Detail( { agent } ) {
+function Detail( { agent, can, reload } ) {
 	const rows = [
 		[ __( 'State', 'adi-trainer' ), state( agent ) ],
 		[ __( 'Origin', 'adi-trainer' ), __( 'Code', 'adi-trainer' ) ],
@@ -88,11 +93,17 @@ function Detail( { agent } ) {
 					</table>
 				</CardBody>
 			</Card>
+			<Settings
+				key={ JSON.stringify( agent.settings ) }
+				agent={ agent }
+				can={ can }
+				reload={ reload }
+			/>
 		</>
 	);
 }
 
-export function Agents() {
+export function Agents( { can } ) {
 	const agents = useRead( '/agents' );
 	const [ opened, setOpened ] = useState( window.location.hash.slice( 1 ) );
 
@@ -109,7 +120,9 @@ export function Agents() {
 				const agent = list.find( ( one ) => one.id === opened );
 
 				if ( agent ) {
-					return <Detail agent={ agent } />;
+					return (
+						<Detail agent={ agent } can={ can } reload={ agents.reload } />
+					);
 				}
 
 				return list.length === 0 ? (

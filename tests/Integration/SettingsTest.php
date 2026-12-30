@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pollora\Adi\Adi;
+use Pollora\Adi\Domain\Agent\AdminField;
 use Pollora\Adi\Domain\Agent\Trigger;
 use Pollora\Adi\Domain\Run\RunStatus;
 use Pollora\AdiTrainer\Configuration;
@@ -44,5 +45,20 @@ it('spends nothing on a site budget it cannot read', function (): void {
         expect((new Configuration)->siteBudget()?->micros)->toBe(0);
     } finally {
         remove_filter('pollora/adi_trainer/site_budget', $set);
+    }
+});
+
+it('applies to declared agents what the admin changed', function (): void {
+    global $wpdb;
+
+    $id = 'it-'.bin2hex(random_bytes(6));
+    Adi::agent($id)->instructions('Write.')->adminEditable(AdminField::Enabled);
+    $runtime = new Runtime($wpdb);
+    $runtime->changeSettings()->change($id, ['enabled' => false], 1);
+
+    try {
+        expect($runtime->agents()->get($id)->enabled)->toBeFalse();
+    } finally {
+        $runtime->changeSettings()->change($id, ['enabled' => null], 1);
     }
 });
