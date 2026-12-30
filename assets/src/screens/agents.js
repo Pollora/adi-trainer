@@ -3,7 +3,7 @@ import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { useRead } from '../api';
 import { budgetUse, money } from '../format';
-import { Settings } from '../settings';
+import { Repair, Settings } from '../settings';
 import { statuses } from '../labels';
 import { Answered } from '../parts';
 
@@ -93,12 +93,17 @@ function Detail( { agent, can, reload } ) {
 					</table>
 				</CardBody>
 			</Card>
-			<Settings
-				key={ JSON.stringify( agent.settings ) }
-				agent={ agent }
-				can={ can }
-				reload={ reload }
-			/>
+			{ agent.settings && (
+				<Settings
+					key={ JSON.stringify( agent.settings ) }
+					agent={ agent }
+					can={ can }
+					reload={ reload }
+				/>
+			) }
+			{ agent.settings_unreadable && (
+				<Repair agent={ agent } can={ can } reload={ reload } />
+			) }
 		</>
 	);
 }

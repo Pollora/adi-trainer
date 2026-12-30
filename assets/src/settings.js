@@ -3,6 +3,7 @@ import {
 	Card,
 	CardBody,
 	CheckboxControl,
+	Notice,
 	SelectControl,
 	TextControl,
 } from '@wordpress/components';
@@ -157,5 +158,50 @@ export function Settings( { agent, can, reload } ) {
 				</p>
 			</CardBody>
 		</Card>
+	);
+}
+
+/* What was saved for this agent cannot be read, and it does not run until replaced. */
+export function Repair( { agent, can, reload } ) {
+	const [ error, setError ] = useState( '' );
+	const [ busy, setBusy ] = useState( false );
+
+	// The server starts over only for who may change every setting.
+	const allowed = can.manageAgents && can.manageBudgets;
+
+	const reset = async () => {
+		setBusy( true );
+		setError( '' );
+
+		try {
+			await post(
+				`/agents/${ agent.id }/settings`,
+				Object.fromEntries(
+					agent.editable.map( ( field ) => [ field, null ] )
+				)
+			);
+			reload();
+		} catch ( failure ) {
+			setError( failure.message );
+		}
+
+		setBusy( false );
+	};
+
+	return (
+		<Notice status="error" isDismissible={ false }>
+			{ error && <Failure>{ error }</Failure> }
+			<p>
+				{ __(
+					'The settings saved for this agent cannot be read: it does not run.',
+					'adi-trainer'
+				) }
+			</p>
+			{ allowed && (
+				<Button variant="primary" isBusy={ busy } onClick={ reset }>
+					{ __( 'Back to the code values', 'adi-trainer' ) }
+				</Button>
+			) }
+		</Notice>
 	);
 }
