@@ -9,8 +9,7 @@ import {
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
-import { Changes } from '../changes';
-import { asText } from '../format';
+import { Changes, long } from '../changes';
 import { Answered, Failure } from '../parts';
 
 const runLink = ( id ) => `admin.php?page=adi-trainer-journal#${ id }`;
@@ -38,8 +37,8 @@ function Request( { request, busy, decide } ) {
 				{ request.justification && (
 					<>
 						<h4>{ __( 'What the agent says', 'adi-trainer' ) }</h4>
-						<pre style={ { whiteSpace: 'pre-wrap' } }>
-							{ asText( request.justification ) }
+						<pre style={ long }>
+							{ request.justification }
 						</pre>
 					</>
 				) }
@@ -55,8 +54,8 @@ function Request( { request, busy, decide } ) {
 				) }
 				<details open={ ! request.changes }>
 					<summary>{ __( 'Arguments', 'adi-trainer' ) }</summary>
-					<pre style={ { whiteSpace: 'pre-wrap' } }>
-						{ asText( request.arguments ) }
+					<pre style={ long }>
+						{ JSON.stringify( request.arguments, null, 2 ) }
 					</pre>
 				</details>
 				{ ! request.may_approve && (
