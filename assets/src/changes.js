@@ -1,10 +1,12 @@
 import { __ } from '@wordpress/i18n';
 import { changedFields, diffLines } from './diff';
-import { asText } from './format';
 
 const colors = { removed: '#fcecec', added: '#e9f7ea', same: 'transparent' };
 const signs = { removed: '- ', added: '+ ', same: '  ' };
 const block = { whiteSpace: 'pre-wrap', margin: 0 };
+
+/* What is approved is shown whole: a long value scrolls, it is never cut. */
+export const long = { ...block, maxHeight: 400, overflow: 'auto' };
 
 /* The values come from the site and from a model: they are shown as text. */
 function Field( { field } ) {
@@ -18,6 +20,7 @@ function Field( { field } ) {
 			<th style={ { width: 160 } }>{ field.name }</th>
 			{ lines ? (
 				<td colSpan={ 2 }>
+					<div style={ { maxHeight: 400, overflow: 'auto' } }>
 					{ lines.map( ( line, index ) => (
 						<pre
 							key={ index }
@@ -26,14 +29,15 @@ function Field( { field } ) {
 							{ signs[ line.kind ] + line.text }
 						</pre>
 					) ) }
+					</div>
 				</td>
 			) : (
 				<>
 					<td style={ { background: colors.removed } }>
-						<pre style={ block }>{ asText( field.before ) }</pre>
+						<pre style={ long }>{ field.before }</pre>
 					</td>
 					<td style={ { background: colors.added } }>
-						<pre style={ block }>{ asText( field.after ) }</pre>
+						<pre style={ long }>{ field.after }</pre>
 					</td>
 				</>
 			) }
