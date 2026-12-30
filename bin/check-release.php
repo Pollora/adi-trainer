@@ -33,6 +33,11 @@ foreach ($files as $file) {
     $path = substr($file->getPathname(), strlen($tree) + 1);
     $code = (string) file_get_contents($file->getPathname());
 
+    // A polyfill constant under another name is missing for whoever expects the real one.
+    if (str_contains($code, 'POLLORA_ADI_TRAINER_')) {
+        $problems[] = "{$path} renames a constant";
+    }
+
     if (str_contains($code, 'autoload_aliases')) {
         $problems[] = "{$path} refers to the aliases of the unprefixed names";
     }
@@ -50,6 +55,11 @@ foreach ($files as $file) {
 // Every class of adi outside its WordPress adapters and test doubles loads with the prefixed libraries.
 require $tree.'/vendor/autoload.php';
 require $tree.'/autoload.php';
+
+// A global helper under its own name would be shared with every other plugin.
+if (function_exists('collect') || ! function_exists('polloraaditrainer_collect')) {
+    $problems[] = 'The global helpers of the collections are not prefixed';
+}
 
 // The plugin itself: without its classes it says its libraries are missing, and does nothing.
 foreach (glob($tree.'/src/*.php') ?: [] as $file) {
