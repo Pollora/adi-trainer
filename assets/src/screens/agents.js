@@ -191,10 +191,15 @@ export function Agents( { can } ) {
 						<Panel>
 						<Empty icon="agent" title={ __( 'No agent yet', 'adi-trainer' ) }>
 							<p>
-								{ __(
-									'An agent is an assistant with one job. Create one here, or have a developer declare it in code.',
-									'adi-trainer'
-								) }
+								{ can.authoring && can.manageAgents
+									? __(
+											'An agent is an assistant with one job. Create one here, or have a developer declare it in code.',
+											'adi-trainer'
+									  )
+									: __(
+											'An agent is an assistant with one job. A developer declares it in code: the dashboard shows how.',
+											'adi-trainer'
+									  ) }
 							</p>
 						</Empty>
 					</Panel>

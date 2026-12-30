@@ -313,8 +313,9 @@ export function modelOptions( providers, chosen ) {
 
 /** The form of an agent created here: what was saved, or what to start from. */
 export function agentForm( agent ) {
+	// Exactly what was saved: rounded, saving again would change the limit.
 	const amount = ( value ) =>
-		value === null || value === undefined ? '' : money( value );
+		value === null || value === undefined ? '' : String( value / 1e6 );
 
 	return {
 		label: agent?.label ?? '',

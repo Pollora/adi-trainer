@@ -27,11 +27,36 @@ const abilitySnippet = `wp_register_ability('my-site/summarise', [
 const lockSnippet = `// wp-config.php
 define('ADI_ADMIN_AUTHORING', true);`;
 
-const example = () =>
-	__(
-		'You write short summaries of our pages.\n\nWrite in French, in two sentences, for a visitor who has never heard of us. Never invent a fact that is not in the page. If a page is empty, say so and change nothing.',
-		'adi-trainer'
-	);
+/* Starting points: what they may do is left to tick, as it depends on the site. */
+const templates = () => [
+	{
+		label: __( 'Page summaries', 'adi-trainer' ),
+		instructions: __(
+			'You write short summaries of our pages.\n\nWrite in the language of the page, in two sentences, for a visitor who has never heard of us. Never invent a fact that is not in the page. If a page is empty, say so and change nothing.',
+			'adi-trainer'
+		),
+		tier: 'small',
+		sensitivity: 'public',
+	},
+	{
+		label: __( 'Proofreader', 'adi-trainer' ),
+		instructions: __(
+			'You proofread our content.\n\nCorrect spelling, grammar and punctuation, in the language of the text. Keep the meaning, the tone and the formatting. Never rewrite a sentence that is already correct. List what you changed.',
+			'adi-trainer'
+		),
+		tier: 'standard',
+		sensitivity: 'internal',
+	},
+	{
+		label: __( 'Content ideas', 'adi-trainer' ),
+		instructions: __(
+			'You suggest subjects for new articles.\n\nRead what is already published, then propose five subjects we have not covered, each with a title and one sentence on why it would help our visitors. Do not write the articles.',
+			'adi-trainer'
+		),
+		tier: 'standard',
+		sensitivity: 'public',
+	},
+];
 
 const missingWords = () => ( {
 	label: __( 'a name', 'adi-trainer' ),
@@ -116,8 +141,38 @@ function Form( { agent, authoring, models, can, done } ) {
 		}
 	};
 
+	const start = ( template ) =>
+		setForm( ( before ) => ( {
+			...before,
+			label: template.label,
+			instructions: template.instructions,
+			tier: template.tier,
+			sensitivity: template.sensitivity,
+		} ) );
+
 	return (
 		<>
+			{ ! agent && ! form.instructions && (
+				<Panel
+					title={ __( 'Start from a template', 'adi-trainer' ) }
+					intro={ __(
+						'Pick the closest one and adapt it, or fill in the form below from scratch.',
+						'adi-trainer'
+					) }
+				>
+					<p className="adit-actions">
+						{ templates().map( ( template ) => (
+							<Button
+								key={ template.label }
+								variant="secondary"
+								onClick={ () => start( template ) }
+							>
+								{ template.label }
+							</Button>
+						) ) }
+					</p>
+				</Panel>
+			) }
 			<Panel
 				title={ __( '1. Its job', 'adi-trainer' ) }
 				intro={ __(
@@ -143,14 +198,6 @@ function Form( { agent, authoring, models, can, done } ) {
 						value={ form.instructions }
 						onChange={ set( 'instructions' ) }
 					/>
-					{ ! form.instructions && (
-						<Button
-							variant="tertiary"
-							onClick={ () => set( 'instructions' )( example() ) }
-						>
-							{ __( 'Start from an example', 'adi-trainer' ) }
-						</Button>
-					) }
 				</div>
 			</Panel>
 
@@ -260,7 +307,7 @@ function Form( { agent, authoring, models, can, done } ) {
 					) : (
 						<p>
 							{ __(
-								'You may not set budgets: the agent will be able to spend nothing until someone who may gives it a limit.',
+								'You may not set budgets: the agent will be able to spend nothing until someone who manages both agents and budgets edits it and gives it a limit.',
 								'adi-trainer'
 							) }
 						</p>

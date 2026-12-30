@@ -92,11 +92,16 @@ function steps( { setup, status, list, hasRun, can } ) {
 			icon: 'agent',
 			done: list.some( ( agent ) => agent.valid ),
 			title: __( 'Have a first agent', 'adi-trainer' ),
-			text: __(
-				'An agent is an assistant with one job, and only the rights that job needs. Create it here, or have a developer declare it in code.',
-				'adi-trainer'
-			),
-			link: can.manageAgents && {
+			text: can.authoring
+				? __(
+						'An agent is an assistant with one job, and only the rights that job needs. Create it here, or have a developer declare it in code.',
+						'adi-trainer'
+				  )
+				: __(
+						'An agent is an assistant with one job, and only the rights that job needs. On this site a developer declares it in code.',
+						'adi-trainer'
+				  ),
+			link: can.authoring && can.manageAgents && {
 				url: 'admin.php?page=adi-trainer-agents#/new',
 				label: __( 'Create an agent', 'adi-trainer' ),
 			},
