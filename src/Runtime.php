@@ -56,6 +56,7 @@ use Pollora\Adi\Infrastructure\WordPress\WpdbApprovalStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbAuthoredAgentStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetLedger;
 use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetSettingsStore;
+use Pollora\Adi\Infrastructure\WordPress\WpdbCallRate;
 use Pollora\Adi\Infrastructure\WordPress\WpdbChangesetStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbConversationStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbEvaluationStore;
@@ -136,6 +137,7 @@ final readonly class Runtime
             new WpdbKillSwitch($this->database),
             $this->approvals(),
             links: $this->linkPolicy(),
+            rate: new WpdbCallRate($this->database),
         );
     }
 

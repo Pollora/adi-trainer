@@ -16,6 +16,7 @@ use Pollora\Adi\Infrastructure\WordPress\EvalCommand;
 use Pollora\Adi\Infrastructure\WordPress\KillSwitchCommand;
 use Pollora\Adi\Infrastructure\WordPress\LedgerSchema;
 use Pollora\Adi\Infrastructure\WordPress\MissionSchema;
+use Pollora\Adi\Infrastructure\WordPress\RateSchema;
 use Pollora\Adi\Infrastructure\WordPress\RestActions;
 use Pollora\Adi\Infrastructure\WordPress\RestApi;
 use Pollora\Adi\Infrastructure\WordPress\RestAuthoring;
@@ -64,6 +65,7 @@ final class Plugin
         // An update does not fire activation. Each does nothing once up to date.
         (new RunSchema($wpdb))->install();
         (new LedgerSchema($wpdb))->install();
+        (new RateSchema($wpdb))->install();
         (new AgentSchema($wpdb))->install();
         (new MissionSchema($wpdb))->install();
         (new Capabilities)->install();
