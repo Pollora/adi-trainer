@@ -11,6 +11,7 @@ const paths = {
 	budget: 'M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm0 0 12-4v4M16 14h2',
 	check: 'M5 13l4 4L19 7',
 	dashboard: 'M4 4h7v7H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 13h7v7H4z',
+	evaluations: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6M20 16v-9',
 	journal: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h6M9 16h6',
 	missions:
 		'M6 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-6 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7m-6 5v5',

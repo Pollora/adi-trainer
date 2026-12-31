@@ -19,6 +19,7 @@ use Pollora\Adi\Application\DecideMission;
 use Pollora\Adi\Application\EffectiveBudgets;
 use Pollora\Adi\Application\EffectiveSettings;
 use Pollora\Adi\Application\EstimateTask;
+use Pollora\Adi\Application\EvaluateAgent;
 use Pollora\Adi\Application\ExecuteRun;
 use Pollora\Adi\Application\ObservedRunJournal;
 use Pollora\Adi\Application\PreviewEdit;
@@ -31,11 +32,15 @@ use Pollora\Adi\Application\StopAgents;
 use Pollora\Adi\Application\SweepRuns;
 use Pollora\Adi\Application\UndoMission;
 use Pollora\Adi\Application\UndoRun;
+use Pollora\Adi\Domain\Model\ModelRef;
 use Pollora\Adi\Domain\Port\RunJournal;
 use Pollora\Adi\Domain\Run\Retention;
+use Pollora\Adi\Infrastructure\Evaluation\NeuronAnswerChecker;
+use Pollora\Adi\Infrastructure\Evaluation\NoDispatch;
 use Pollora\Adi\Infrastructure\Missions\MissionWorkflow;
 use Pollora\Adi\Infrastructure\Missions\WordPressMissionWaker;
 use Pollora\Adi\Infrastructure\Missions\WpdbWorkflowPersistence;
+use Pollora\Adi\Infrastructure\Routing\ConfiguredModelRouter;
 use Pollora\Adi\Infrastructure\Routing\SettingsModelRouter;
 use Pollora\Adi\Infrastructure\WordPress\AbilityToolGateway;
 use Pollora\Adi\Infrastructure\WordPress\AdminAuthoring;
@@ -52,6 +57,7 @@ use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetLedger;
 use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetSettingsStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbChangesetStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbConversationStore;
+use Pollora\Adi\Infrastructure\WordPress\WpdbEvaluationStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbKillSwitch;
 use Pollora\Adi\Infrastructure\WordPress\WpdbMissionStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbRunContent;
@@ -111,20 +117,42 @@ final readonly class Runtime
         return new StartRun($this->agents(), $this->runs(), new WordPressDispatcher, new WpdbKillSwitch($this->database));
     }
 
-    public function execute(): ExecuteRun
+    /**
+     * @param  ModelRef|null  $model  Carry the run on this model only, to measure it.
+     */
+    public function execute(?ModelRef $model = null): ExecuteRun
     {
         return new ExecuteRun(
             $this->agents(),
             $this->runs(),
             $this->journal(),
             $this->conversations(),
-            $this->router(),
+            $model instanceof ModelRef ? ConfiguredModelRouter::only($model, $this->effectiveSettings()->providers()) : $this->router(),
             new AiClientModelGateway,
             $this->tools(),
             $this->budgets(),
             $this->effectiveBudgets(),
             new WpdbKillSwitch($this->database),
             $this->approvals(),
+        );
+    }
+
+    public function evaluationStore(): WpdbEvaluationStore
+    {
+        return new WpdbEvaluationStore($this->database);
+    }
+
+    public function evaluate(): EvaluateAgent
+    {
+        return new EvaluateAgent(
+            $this->agents(),
+            new StartRun($this->agents(), $this->runs(), new NoDispatch, new WpdbKillSwitch($this->database)),
+            $this->execute(...),
+            $this->runs(),
+            $this->conversations(),
+            $this->changesets(),
+            new NeuronAnswerChecker,
+            $this->evaluationStore(),
         );
     }
 
@@ -351,14 +379,14 @@ final readonly class Runtime
         return $this->effectiveSettings()->retention()->redacted;
     }
 
+    public function router(): SettingsModelRouter
+    {
+        return new SettingsModelRouter($this->effectiveSettings());
+    }
+
     private function missionRuns(): CancelMissionRuns
     {
         return new CancelMissionRuns($this->runs(), $this->journal());
-    }
-
-    private function router(): SettingsModelRouter
-    {
-        return new SettingsModelRouter($this->effectiveSettings());
     }
 
     private function budgetSettings(): WpdbBudgetSettingsStore

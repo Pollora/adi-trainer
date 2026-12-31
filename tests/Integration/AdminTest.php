@@ -151,3 +151,22 @@ it('creates an agent from the admin with the rights of what it was given', funct
 
     wp_set_current_user($previous);
 });
+
+it('gives the evaluations page to who may view', function (): void {
+    global $menu, $submenu;
+
+    require_once ABSPATH.'wp-admin/includes/plugin.php';
+    [$menu, $submenu] = [[], []];
+    wp_set_current_user(userWithRole('administrator'));
+    do_action('admin_menu');
+
+    expect(array_column($submenu['adi-trainer'], 1, 2)['adi-trainer-evaluations'])->toBe('adi_view');
+});
+
+it('answers what the evaluations page reads, to who may view', function (string $route): void {
+    wp_set_current_user(userWithRole('subscriber'));
+    expect(rest_do_request(new WP_REST_Request('GET', $route))->get_status())->toBe(403);
+
+    wp_set_current_user(userWithRole('administrator'));
+    expect(rest_do_request(new WP_REST_Request('GET', $route))->get_status())->toBe(200);
+})->with(['/adi/v1/insights', '/adi/v1/evaluations']);

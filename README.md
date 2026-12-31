@@ -41,6 +41,16 @@ The AdiTrainer menu appears for whoever holds `adi_view`. A release ships it bui
 
 A developer declares a mission with `Adi::mission()`, or with `Adi::missions()->addClass()` for a class marked `#[Mission]`. The Missions screen starts it, for real or as a try that changes nothing, then shows its diagram and each step: who works, what it cost, what waits for you, and which of its actions failed; the list of missions says it too. Whoever may approve answers its checkpoints, cancels it, or undoes what it changed. The diagram is drawn by Mermaid, loaded on this screen only.
 
+### Evaluations
+
+Suggestions drawn from what people approved over 90 days (from 20 decisions: a cheaper or a stronger level may do, or a model often fails), then how each model did: jobs, changes approved as proposed, failed calls, cost and time per job. Only the 2,000 newest runs of the site are read. Nothing here changes a model.
+
+The screen also shows the last results of the reference cases a developer declared with `Adi::evaluation()`. They are run from the command line, as they spend money:
+
+```bash
+wp adi eval alt-writer --models=anthropic/claude-haiku-4-5,anthropic/claude-sonnet-4-6 --max-cost=1 --user=editor
+```
+
 ## Settings
 
 The Budgets screen sets the monthly budget of the site, the warning level and the price of each model; what a filter sets wins and is shown as set in code. The screens take the colours of the admin colour scheme of each person.

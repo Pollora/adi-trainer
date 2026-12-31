@@ -4,6 +4,7 @@ import { Agents } from './screens/agents';
 import { Approvals } from './screens/approvals';
 import { Budgets } from './screens/budgets';
 import { Dashboard } from './screens/dashboard';
+import { Evaluations } from './screens/evaluations';
 import { Journal } from './screens/journal';
 import { Missions } from './screens/missions';
 import { Settings } from './screens/settings';
@@ -16,6 +17,7 @@ const screens = {
 	missions: Missions,
 	approvals: Approvals,
 	journal: Journal,
+	evaluations: Evaluations,
 	budgets: Budgets,
 	settings: Settings,
 };
@@ -44,6 +46,10 @@ const purposes = () => ( {
 	),
 	journal: __(
 		'Everything your agents did, what it cost, and how to undo it.',
+		'adi-trainer'
+	),
+	evaluations: __(
+		'Are your agents using the right AI model? What their work shows, and what to try.',
 		'adi-trainer'
 	),
 	budgets: __(
