@@ -377,8 +377,15 @@ export function agentDraft( form, offered, mayBudget ) {
 	return { draft, missing };
 }
 
-/* Where a step stands, a run held for an approval included. */
+/*
+ * Where a step stands, a run held for an approval included, and a step that ended
+ * well although one of its actions failed.
+ */
 export function stepState( step ) {
+	if ( step.status === 'done' && step.failures?.length ) {
+		return 'partial';
+	}
+
 	return step.status === 'running' && step.run?.status === 'awaiting_approval'
 		? 'approval'
 		: step.status;
@@ -390,6 +397,7 @@ const tones = {
 	approval: 'fill:#fcf9e8,stroke:#dba617,stroke-width:2px',
 	waiting: 'fill:#fcf9e8,stroke:#dba617,stroke-width:2px',
 	done: 'fill:#edfaef,stroke:#00a32a',
+	partial: 'fill:#fcf9e8,stroke:#d63638,stroke-width:2px',
 	failed: 'fill:#fcf0f1,stroke:#d63638',
 	skipped: 'fill:#f6f7f7,stroke:#c3c4c7,color:#646970',
 };

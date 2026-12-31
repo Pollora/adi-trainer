@@ -618,12 +618,16 @@
 }
 
 .adit-diagram svg {
-	max-width: min(100%, 460px) !important;
 	height: auto;
+	max-height: 520px;
 }
 
 .adit-step pre {
 	white-space: pre-wrap;
 	max-height: 240px;
 	overflow: auto;
+}
+
+.adit-failed {
+	display: block;
 }

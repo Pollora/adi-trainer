@@ -35,3 +35,11 @@ test( 'a checkpoint of the diagram is named in words', () => {
 	assert.match( source, / {4}s1\{\{"Your decision"\}\}\n/ );
 	assert.match( source, / {4}s0\["Write"\]\n/ );
 } );
+
+test( 'a step done although an action failed does not read as done', () => {
+	const steps = [ { status: 'done', failures: [ { label: 'Write' } ] } ];
+
+	assert.equal( stepState( steps[ 0 ] ), 'partial' );
+	assert.equal( stepState( { status: 'done', failures: [] } ), 'done' );
+	assert.match( diagramSource( 'graph TD\n', steps ), / {4}class s0 partial\n/ );
+} );

@@ -59,6 +59,7 @@ export const stepStatuses = () => ( {
 	approval: [ __( 'Waiting for your approval', 'adi-trainer' ), 'warn' ],
 	waiting: [ __( 'Waiting for your decision', 'adi-trainer' ), 'warn' ],
 	done: [ __( 'Done', 'adi-trainer' ), 'ok' ],
+	partial: [ __( 'Done, but an action failed', 'adi-trainer' ), 'bad' ],
 	failed: [ __( 'Failed', 'adi-trainer' ), 'bad' ],
 	skipped: [ __( 'Not run', 'adi-trainer' ), 'quiet' ],
 } );
