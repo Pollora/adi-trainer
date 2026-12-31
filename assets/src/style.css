@@ -618,8 +618,8 @@
 }
 
 .adit-diagram svg {
-	max-width: min(100%, 460px) !important;
 	height: auto;
+	max-height: 520px;
 }
 
 .adit-step pre {
