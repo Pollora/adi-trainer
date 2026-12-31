@@ -39,7 +39,7 @@ The AdiTrainer menu appears for whoever holds `adi_view`. A release ships it bui
 
 ### Missions
 
-A developer declares a mission with `Adi::mission()`, or with `Adi::missions()->addClass()` for a class marked `#[Mission]`. The Missions screen starts it, for real or as a try that changes nothing, then shows its diagram and each step: who works, what it cost, what waits for you. Whoever may approve answers its checkpoints, cancels it, or undoes what it changed. The diagram is drawn by Mermaid, loaded on this screen only.
+A developer declares a mission with `Adi::mission()`, or with `Adi::missions()->addClass()` for a class marked `#[Mission]`. The Missions screen starts it, for real or as a try that changes nothing, then shows its diagram and each step: who works, what it cost, what waits for you, and which of its actions failed. Whoever may approve answers its checkpoints, cancels it, or undoes what it changed. The diagram is drawn by Mermaid, loaded on this screen only.
 
 ## Settings
 

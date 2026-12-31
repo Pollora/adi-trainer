@@ -242,6 +242,8 @@ function Step( { step, mission, can, names, action, reload } ) {
 			{},
 			reload
 		);
+	const failures = step.failures ?? [];
+	const whole = stepState( step ) === 'done';
 	const answer =
 		step.result === undefined || step.result === null
 			? ''
@@ -252,13 +254,13 @@ function Step( { step, mission, can, names, action, reload } ) {
 	return (
 		<li
 			className={ `adit-step${
-				step.status === 'done' ? ' adit-step--done' : ''
+				whole ? ' adit-step--done' : ''
 			}${ tone === 'warn' ? ' adit-step--next' : '' }` }
 		>
 			<span className="adit-step__icon">
 				<Icon
 					name={
-						step.status === 'done'
+						whole
 							? 'check'
 							: step.kind === 'checkpoint'
 							? 'approve'
@@ -287,6 +289,20 @@ function Step( { step, mission, can, names, action, reload } ) {
 					) }
 				</p>
 				{ step.reason && <Failure>{ step.reason }</Failure> }
+				{ failures.length > 0 && (
+					<Failure>
+						{ failures.map( ( failure, rank ) => (
+							<span className="adit-failed" key={ rank }>
+								{ sprintf(
+									/* translators: %s: an action of an agent. */
+									__( 'Not done: %s.', 'adi-trainer' ),
+									failure.label
+								) }{ ' ' }
+								{ failure.error }
+							</span>
+						) ) }
+					</Failure>
+				) }
 				{ answer && (
 					<details>
 						<summary>{ __( 'What it answered', 'adi-trainer' ) }</summary>
@@ -462,6 +478,16 @@ function Mission( { id, can, names } ) {
 									</Notice>
 								) }
 								{ mission.reason && <Failure>{ mission.reason }</Failure> }
+								{ mission.steps.some(
+									( step ) => step.failures?.length
+								) && (
+									<Notice status="warning" isDismissible={ false }>
+										{ __(
+											'Not everything was done: an action failed. See the steps below.',
+											'adi-trainer'
+										) }
+									</Notice>
+								) }
 								<Meter
 									progress
 									share={ mission.done / mission.total }

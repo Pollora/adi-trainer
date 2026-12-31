@@ -74,7 +74,7 @@ final class Plugin
             (new RestAuthoring($agents, $runtime->authorAgents(...), $runtime->authoredAgents(...), static fn (): WpAbilityCatalog => new WpAbilityCatalog))->register();
             (new RestKillSwitch($agents, $runtime->stopAgents(...), $runtime->killSwitch(...)))->register();
             (new RestSiteSettings($agents, $runtime->effectiveSettings(...), $runtime->changeSiteSettings(...), $runtime->providers(...)))->register();
-            (new RestMissions($runtime->missions(), $runtime->missionStore(), $runtime->runs(), $runtime->startMission(...), $runtime->decideMission(...), $runtime->undoMission(...), redacted: $runtime->redacted()))->register();
+            (new RestMissions($runtime->missions(), $runtime->missionStore(), $runtime->runs(), $runtime->startMission(...), $runtime->decideMission(...), $runtime->undoMission(...), redacted: $runtime->redacted(), journal: $runtime->journal()))->register();
             (new RestActions(
                 $agents,
                 $runtime->runs(),

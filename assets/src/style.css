@@ -627,3 +627,7 @@
 	max-height: 240px;
 	overflow: auto;
 }
+
+.adit-failed {
+	display: block;
+}
