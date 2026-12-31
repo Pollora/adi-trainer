@@ -60,6 +60,10 @@ A month, or up to twelve: cost, jobs done, approval rate and time saved, by agen
 
 An assistant connected through [MCP Connector](https://github.com/Pollora/mcp-connector) can list the agents and missions, give them work, follow it and stop it, as the person it is connected as, who needs `adi_run_tasks`. It cannot approve anything. Publish the `adi/*` abilities in MCP Connector, and grant `adi:run` when connecting the assistant. **Budgets** holds that work to a monthly amount of its own, and the journal names it.
 
+## Budget alerts
+
+The first time in a month that the site, an agent or the work of outside assistants reaches the warning threshold of its budget, the site administrator gets an e-mail. The `adi_trainer/budget_alert/recipients` filter changes who; an empty list sends nothing.
+
 ## Settings
 
 The Budgets screen sets the monthly budget of the site, the warning level and the price of each model; what a filter sets wins and is shown as set in code. The screens take the colours of the admin colour scheme of each person.

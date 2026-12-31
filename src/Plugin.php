@@ -68,6 +68,7 @@ final class Plugin
         (new MissionSchema($wpdb))->install();
         (new Capabilities)->install();
         (new AgentAccount)->register();
+        (new BudgetAlert)->register();
 
         self::scheduler($runtime)->register();
         (new MissionScheduler($runtime->missionWorkflow(...), $runtime->advanceMission(...), $runtime->missionStore(...), new WordPressMissionWaker, $runtime->retentionToPurge(...)))->register();

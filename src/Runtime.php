@@ -195,7 +195,7 @@ final readonly class Runtime
     {
         $budgets = $this->effectiveBudgets();
 
-        return new WpdbBudgetLedger($this->database, $budgets->siteCap(), delegatedMonthly: $budgets->delegatedCap());
+        return new WpdbBudgetLedger($this->database, $budgets->siteCap(), delegatedMonthly: $budgets->delegatedCap(), alertPercent: $budgets->alertPercent());
     }
 
     /**
