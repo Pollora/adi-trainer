@@ -5,7 +5,7 @@
  */
 import * as esbuild from 'esbuild';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 
 const used = new Set( [ 'element' ] );
 
@@ -53,9 +53,24 @@ await esbuild.build( {
 	plugins: [ wordpress ],
 } );
 
+// Mermaid, for the Missions page only.
+await esbuild.build( {
+	entryPoints: [ 'assets/src/diagram.js' ],
+	outfile: 'build/diagram.js',
+	bundle: true,
+	minify: true,
+	format: 'iife',
+	legalComments: 'inline',
+} );
+copyFileSync(
+	'node_modules/@mermaid-js/mermaid-base/LICENSE',
+	'build/diagram.LICENSE.txt'
+);
+
 const version = createHash( 'sha256' )
 	.update( readFileSync( 'build/index.js' ) )
 	.update( readFileSync( 'build/index.css' ) )
+	.update( readFileSync( 'build/diagram.js' ) )
 	.digest( 'hex' )
 	.slice( 0, 20 );
 const dependencies = [ ...used ]

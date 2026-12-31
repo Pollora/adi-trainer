@@ -17,7 +17,7 @@ if (! is_file($tree.'/vendor/autoload.php')) {
 
 $problems = [];
 
-foreach (['build/index.js', 'build/index.asset.php', 'LICENSE', 'adi-trainer.php', 'autoload.php'] as $required) {
+foreach (['build/index.js', 'build/index.asset.php', 'build/diagram.js', 'build/diagram.LICENSE.txt', 'LICENSE', 'adi-trainer.php', 'autoload.php'] as $required) {
     if (! is_file($tree.'/'.$required)) {
         $problems[] = "{$required} is missing";
     }
@@ -40,6 +40,11 @@ foreach ($files as $file) {
 
     if (str_contains($code, 'autoload_aliases')) {
         $problems[] = "{$path} refers to the aliases of the unprefixed names";
+    }
+
+    // Code that keeps its name must still ask for the libraries under theirs.
+    if (str_starts_with($path, 'vendor/pollora/adi/') && preg_match('/^use\s+NeuronAI\\\\/m', $code) === 1) {
+        $problems[] = "{$path} asks for Neuron under its own name";
     }
 
     // Composer's own loader keeps its namespace in every plugin, by design.

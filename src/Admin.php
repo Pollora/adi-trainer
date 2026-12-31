@@ -38,6 +38,7 @@ final class Admin
         $this->page('dashboard', __('Dashboard', 'adi-trainer'), Capability::View);
         $this->page('agents', __('Agents', 'adi-trainer'), Capability::View);
         $this->page('task', __('Assign a task', 'adi-trainer'), Capability::RunTasks);
+        $this->page('missions', __('Missions', 'adi-trainer'), Capability::View);
         $this->page('approvals', __('Approvals', 'adi-trainer'), Capability::Approve);
         $this->page('journal', __('Journal', 'adi-trainer'), Capability::View);
         $this->page('budgets', __('Budgets', 'adi-trainer'), Capability::ManageBudgets);
@@ -80,6 +81,11 @@ final class Admin
         /** @var array{dependencies: list<string>, version: string} $asset */
         $asset = require $this->built('index.asset.php');
         $user = get_current_user_id();
+
+        // Heavy, and only the Missions page draws.
+        if ($this->screens[$suffix] === 'missions') {
+            wp_enqueue_script(self::HANDLE.'-diagram', plugins_url('build/diagram.js', $this->root().'/adi-trainer.php'), [], $asset['version'], true);
+        }
 
         wp_enqueue_script(self::HANDLE, plugins_url('build/index.js', $this->root().'/adi-trainer.php'), $asset['dependencies'], $asset['version'], true);
         wp_set_script_translations(self::HANDLE, 'adi-trainer', $this->root().'/languages');

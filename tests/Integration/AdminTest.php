@@ -51,6 +51,24 @@ it('loads its application on its page only', function (): void {
     expect(wp_script_is('adi-trainer'))->toBe(is_file(dirname(__DIR__, 2).'/build/index.asset.php'));
 });
 
+it('draws diagrams on the missions page only', function (): void {
+    global $menu, $submenu;
+
+    require_once ABSPATH.'wp-admin/includes/admin.php';
+    [$menu, $submenu] = [[], []];
+    wp_set_current_user(userWithRole('administrator'));
+    do_action('admin_menu');
+    set_current_screen('index');
+
+    expect(array_column($submenu['adi-trainer'], 1, 2))->toMatchArray(['adi-trainer-missions' => 'adi_view']);
+
+    do_action('admin_enqueue_scripts', 'toplevel_page_adi-trainer');
+    expect(wp_script_is('adi-trainer-diagram'))->toBeFalse();
+
+    do_action('admin_enqueue_scripts', get_plugin_page_hookname('adi-trainer-missions', 'adi-trainer'));
+    expect(wp_script_is('adi-trainer-diagram'))->toBe(is_file(dirname(__DIR__, 2).'/build/index.asset.php'));
+});
+
 it('keeps the budgets page to who manages budgets', function (): void {
     global $menu, $submenu;
 

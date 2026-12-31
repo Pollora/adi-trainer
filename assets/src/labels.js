@@ -44,3 +44,21 @@ export const kinds = () => ( {
 		),
 	],
 } );
+
+export const missionStatuses = () => ( {
+	running: [ __( 'In progress', 'adi-trainer' ), 'accent' ],
+	waiting: [ __( 'Waiting for you', 'adi-trainer' ), 'warn' ],
+	completed: [ __( 'Completed', 'adi-trainer' ), 'ok' ],
+	failed: [ __( 'Failed', 'adi-trainer' ), 'bad' ],
+	cancelled: [ __( 'Cancelled', 'adi-trainer' ), 'quiet' ],
+} );
+
+export const stepStatuses = () => ( {
+	pending: [ __( 'Not started', 'adi-trainer' ), 'quiet' ],
+	running: [ __( 'At work', 'adi-trainer' ), 'accent' ],
+	approval: [ __( 'Waiting for your approval', 'adi-trainer' ), 'warn' ],
+	waiting: [ __( 'Waiting for your decision', 'adi-trainer' ), 'warn' ],
+	done: [ __( 'Done', 'adi-trainer' ), 'ok' ],
+	failed: [ __( 'Failed', 'adi-trainer' ), 'bad' ],
+	skipped: [ __( 'Not run', 'adi-trainer' ), 'quiet' ],
+} );

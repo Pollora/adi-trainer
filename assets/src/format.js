@@ -376,3 +376,50 @@ export function agentDraft( form, offered, mayBudget ) {
 
 	return { draft, missing };
 }
+
+/* Where a step stands, a run held for an approval included. */
+export function stepState( step ) {
+	return step.status === 'running' && step.run?.status === 'awaiting_approval'
+		? 'approval'
+		: step.status;
+}
+
+/* Fill and border of a step on the diagram, by where it stands. */
+const tones = {
+	running: 'fill:#eef1fd,stroke:#3858e9,stroke-width:2px',
+	approval: 'fill:#fcf9e8,stroke:#dba617,stroke-width:2px',
+	waiting: 'fill:#fcf9e8,stroke:#dba617,stroke-width:2px',
+	done: 'fill:#edfaef,stroke:#00a32a',
+	failed: 'fill:#fcf0f1,stroke:#d63638',
+	skipped: 'fill:#f6f7f7,stroke:#c3c4c7,color:#646970',
+};
+
+/*
+ * The diagram of a mission with each step coloured by where it stands: the node of
+ * the n-th step is `s<n>`. A checkpoint is named only by its id, so it takes the
+ * words given instead.
+ */
+export function diagramSource( mermaid, steps, decision ) {
+	const used = new Set();
+	const lines = [];
+
+	steps.forEach( ( step, rank ) => {
+		const state = stepState( step );
+
+		if ( tones[ state ] ) {
+			used.add( state );
+			lines.push( `    class s${ rank } ${ state }` );
+		}
+	} );
+
+	return (
+		mermaid.replace(
+			/^( {4}s\d+)\{"[^"\n]*"\}$/gm,
+			( line, node ) => `${ node }{{"${ decision }"}}`
+		) +
+		[ ...used ]
+			.map( ( state ) => `    classDef ${ state } ${ tones[ state ] }\n` )
+			.join( '' ) +
+		lines.map( ( line ) => `${ line }\n` ).join( '' )
+	);
+}
