@@ -36,7 +36,7 @@ php -r 'exit(hash_file("sha256", $argv[1]) === $argv[2] ? 0 : 1);' "$strauss" "$
     { echo 'The Strauss archive does not match its checksum.' >&2; exit 1; }
 
 # No Composer command may follow: it would write the autoloader again, unprefixed.
-(cd "$stage" && php "$strauss" </dev/null)
+(cd "$stage" && php -d memory_limit=1G "$strauss" </dev/null)
 
 # It maps the original names back onto the prefixed ones, which undoes the prefixing.
 rm -f "$stage/vendor/composer/autoload_aliases.php"
