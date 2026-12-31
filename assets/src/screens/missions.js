@@ -1,6 +1,6 @@
 import { Button, CheckboxControl, Notice } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
 import { diagramSource, money, stepState } from '../format';
 import { Icon } from '../icons';
@@ -198,6 +198,23 @@ function Started( { list, pages, page, setPage } ) {
 									</td>
 									<td>
 										<Badge tone={ tone }>{ words }</Badge>
+										{ run.failed_actions > 0 && (
+											<>
+												{ ' ' }
+												<Badge tone="bad">
+													{ sprintf(
+														/* translators: %d: a number of actions. */
+														_n(
+															'%d action failed',
+															'%d actions failed',
+															run.failed_actions,
+															'adi-trainer'
+														),
+														run.failed_actions
+													) }
+												</Badge>
+											</>
+										) }
 									</td>
 									<td>{ `${ run.done } / ${ run.total }` }</td>
 									<td>{ money( run.cost_micros ) }</td>
