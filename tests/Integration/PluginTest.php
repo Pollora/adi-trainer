@@ -46,6 +46,33 @@ it('fails a run with its reason while the site has chosen no model', function ()
         ->and($ended?->reason)->toContain('model');
 });
 
+it('carries a mission to the end of its first step', function (): void {
+    global $wpdb;
+
+    $name = 'it-'.bin2hex(random_bytes(6));
+    Adi::agent($name)->instructions('Say hello.');
+    Adi::mission($name)->step('greet', $name)->checkpoint('review', 'Go on?', ['greet']);
+    wp_set_current_user(userWithRole('administrator'));
+
+    $started = rest_do_request(new WP_REST_Request('POST', '/adi/v1/missions/'.$name.'/start'));
+    $id = $started->get_data()['id'];
+    $runtime = new Runtime($wpdb);
+    $runtime->missionWorkflow()->drive($id);
+    $mission = $runtime->missionStore()->find($id);
+    // No model is chosen on this site: the run fails, and so does its mission.
+    $runtime->execute()->execute((string) $mission?->steps['greet']->runId);
+    $runtime->missionWorkflow()->drive($id);
+
+    $seen = rest_do_request(new WP_REST_Request('GET', '/adi/v1/mission-runs/'.$id))->get_data();
+
+    expect($started->get_status())->toBe(201)
+        ->and($seen['status'])->toBe('failed')
+        ->and($seen['steps'][0]['run']['status'])->toBe('failed')
+        ->and($seen['reason'])->toContain('model')
+        ->and($seen['diagram'])->toStartWith('graph TD')
+        ->and($runtime->missionStore()->find($id)?->closed)->toBeTrue();
+});
+
 it('leaves nothing planned once deactivated', function (): void {
     Plugin::deactivate();
 

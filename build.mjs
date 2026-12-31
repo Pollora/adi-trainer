@@ -53,9 +53,20 @@ await esbuild.build( {
 	plugins: [ wordpress ],
 } );
 
+// Mermaid, for the Missions page only.
+await esbuild.build( {
+	entryPoints: [ 'assets/src/diagram.js' ],
+	outfile: 'build/diagram.js',
+	bundle: true,
+	minify: true,
+	format: 'iife',
+	legalComments: 'inline',
+} );
+
 const version = createHash( 'sha256' )
 	.update( readFileSync( 'build/index.js' ) )
 	.update( readFileSync( 'build/index.css' ) )
+	.update( readFileSync( 'build/diagram.js' ) )
 	.digest( 'hex' )
 	.slice( 0, 20 );
 const dependencies = [ ...used ]

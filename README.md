@@ -37,6 +37,10 @@ Take `adi-trainer.zip` from a release. It carries its libraries under the `Pollo
 
 The AdiTrainer menu appears for whoever holds `adi_view`. A release ships it built; from a checkout, run `npm ci && npm run build`. A Composer install needs the same step.
 
+### Missions
+
+A developer declares a mission with `Adi::mission()`, or with `Adi::missions()->addClass()` for a class marked `#[Mission]`. The Missions screen starts it, for real or as a try that changes nothing, then shows its diagram and each step: who works, what it cost, what waits for you. Whoever may approve answers its checkpoints, cancels it, or undoes what it changed. The diagram is drawn by Mermaid, loaded on this screen only.
+
 ## Settings
 
 The Budgets screen sets the monthly budget of the site, the warning level and the price of each model; what a filter sets wins and is shown as set in code. The screens take the colours of the admin colour scheme of each person.

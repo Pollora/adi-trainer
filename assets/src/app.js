@@ -5,6 +5,7 @@ import { Approvals } from './screens/approvals';
 import { Budgets } from './screens/budgets';
 import { Dashboard } from './screens/dashboard';
 import { Journal } from './screens/journal';
+import { Missions } from './screens/missions';
 import { Settings } from './screens/settings';
 import { Task } from './screens/task';
 
@@ -12,6 +13,7 @@ const screens = {
 	dashboard: Dashboard,
 	agents: Agents,
 	task: Task,
+	missions: Missions,
 	approvals: Approvals,
 	journal: Journal,
 	budgets: Budgets,
@@ -30,6 +32,10 @@ const purposes = () => ( {
 	),
 	task: __(
 		'Ask an agent to do something. It works in the background, within its rights and its budget.',
+		'adi-trainer'
+	),
+	missions: __(
+		'A mission is a job several agents do one after the other. Follow each step, and decide where it asks you.',
 		'adi-trainer'
 	),
 	approvals: __(

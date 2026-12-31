@@ -42,6 +42,11 @@ foreach ($files as $file) {
         $problems[] = "{$path} refers to the aliases of the unprefixed names";
     }
 
+    // Code that keeps its name must still ask for the libraries under theirs.
+    if (str_starts_with($path, 'vendor/pollora/adi/') && preg_match('/^use\s+NeuronAI\\\\/m', $code) === 1) {
+        $problems[] = "{$path} asks for Neuron under its own name";
+    }
+
     // Composer's own loader keeps its namespace in every plugin, by design.
     preg_match_all('/^namespace\s+([A-Za-z0-9_\\\\]+)\s*[;{]/m', $code, $namespaces);
 

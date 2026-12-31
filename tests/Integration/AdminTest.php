@@ -30,7 +30,7 @@ it('gives each screen its own page', function (): void {
     wp_set_current_user(userWithRole('administrator'));
     do_action('admin_menu');
 
-    expect(array_column($submenu['adi-trainer'], 1, 2))->toMatchArray(['adi-trainer' => 'adi_view', 'adi-trainer-agents' => 'adi_view', 'adi-trainer-task' => 'adi_run_tasks', 'adi-trainer-approvals' => 'adi_approve', 'adi-trainer-journal' => 'adi_view']);
+    expect(array_column($submenu['adi-trainer'], 1, 2))->toMatchArray(['adi-trainer' => 'adi_view', 'adi-trainer-agents' => 'adi_view', 'adi-trainer-task' => 'adi_run_tasks', 'adi-trainer-approvals' => 'adi_approve', 'adi-trainer-journal' => 'adi_view', 'adi-trainer-missions' => 'adi_view']);
 });
 
 it('loads its application on its page only', function (): void {

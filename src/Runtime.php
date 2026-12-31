@@ -6,13 +6,16 @@ namespace Pollora\AdiTrainer;
 
 use Pollora\Adi\Adi;
 use Pollora\Adi\AgentRegistry;
+use Pollora\Adi\Application\AdvanceMission;
 use Pollora\Adi\Application\ApplyChangeset;
 use Pollora\Adi\Application\AuthorAgents;
+use Pollora\Adi\Application\CancelMissionRuns;
 use Pollora\Adi\Application\CancelRun;
 use Pollora\Adi\Application\ChangeBudgets;
 use Pollora\Adi\Application\ChangeSettings;
 use Pollora\Adi\Application\ChangeSiteSettings;
 use Pollora\Adi\Application\DecideApproval;
+use Pollora\Adi\Application\DecideMission;
 use Pollora\Adi\Application\EffectiveBudgets;
 use Pollora\Adi\Application\EffectiveSettings;
 use Pollora\Adi\Application\EstimateTask;
@@ -22,12 +25,17 @@ use Pollora\Adi\Application\PreviewEdit;
 use Pollora\Adi\Application\PurgeRuns;
 use Pollora\Adi\Application\RedactedRunJournal;
 use Pollora\Adi\Application\SettleRun;
+use Pollora\Adi\Application\StartMission;
 use Pollora\Adi\Application\StartRun;
 use Pollora\Adi\Application\StopAgents;
 use Pollora\Adi\Application\SweepRuns;
+use Pollora\Adi\Application\UndoMission;
 use Pollora\Adi\Application\UndoRun;
 use Pollora\Adi\Domain\Port\RunJournal;
 use Pollora\Adi\Domain\Run\Retention;
+use Pollora\Adi\Infrastructure\Missions\MissionWorkflow;
+use Pollora\Adi\Infrastructure\Missions\WordPressMissionWaker;
+use Pollora\Adi\Infrastructure\Missions\WpdbWorkflowPersistence;
 use Pollora\Adi\Infrastructure\Routing\SettingsModelRouter;
 use Pollora\Adi\Infrastructure\WordPress\AbilityToolGateway;
 use Pollora\Adi\Infrastructure\WordPress\AdminAuthoring;
@@ -45,11 +53,13 @@ use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetSettingsStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbChangesetStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbConversationStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbKillSwitch;
+use Pollora\Adi\Infrastructure\WordPress\WpdbMissionStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbRunContent;
 use Pollora\Adi\Infrastructure\WordPress\WpdbRunJournal;
 use Pollora\Adi\Infrastructure\WordPress\WpdbRunStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbSettingsStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbSiteSettingsStore;
+use Pollora\Adi\MissionRegistry;
 use wpdb;
 
 /**
@@ -125,10 +135,7 @@ final readonly class Runtime
 
     public function purge(): PurgeRuns
     {
-        // Not knowing what to keep erases nothing: a hundred years is nothing to purge.
-        $retention = $this->effectiveSettings()->retentionToPurge() ?? new Retention(days: 36500, changesetDays: 36500, pendingDays: 36500);
-
-        return new PurgeRuns(new WpdbRunContent($this->database), $retention);
+        return new PurgeRuns(new WpdbRunContent($this->database), $this->retentionToPurge());
     }
 
     public function decide(): DecideApproval
@@ -293,12 +300,60 @@ final readonly class Runtime
         return new CancelRun($this->runs(), $this->journal(), new AgentAccount);
     }
 
+    public function missions(): MissionRegistry
+    {
+        return Adi::missions();
+    }
+
+    public function missionStore(): WpdbMissionStore
+    {
+        return new WpdbMissionStore($this->database);
+    }
+
+    public function startMission(): StartMission
+    {
+        return new StartMission($this->missions(), $this->agents(), $this->missionStore(), $this->killSwitch(), new WordPressMissionWaker);
+    }
+
+    public function decideMission(): DecideMission
+    {
+        return new DecideMission($this->missionStore(), new AgentAccount, $this->missionRuns(), new WordPressMissionWaker, $this->configuration->fourEyes());
+    }
+
+    public function undoMission(): UndoMission
+    {
+        return new UndoMission($this->missionStore(), $this->runs(), $this->changesets(), new AgentAccount, $this->undo());
+    }
+
+    public function advanceMission(): AdvanceMission
+    {
+        return new AdvanceMission($this->missions(), $this->missionStore(), $this->runs(), $this->conversations(), $this->start(), $this->missionRuns());
+    }
+
+    public function missionWorkflow(): MissionWorkflow
+    {
+        return new MissionWorkflow($this->advanceMission(), $this->missionStore(), new WpdbWorkflowPersistence($this->database));
+    }
+
+    /**
+     * What ended missions keep is erased as for runs: not knowing erases nothing.
+     */
+    public function retentionToPurge(): Retention
+    {
+        return $this->effectiveSettings()->retentionToPurge() ?? new Retention(days: 36500, changesetDays: 36500, pendingDays: 36500);
+    }
+
     /**
      * What a site that redacts never shows.
      */
     public function redacted(): bool
     {
         return $this->effectiveSettings()->retention()->redacted;
+    }
+
+    private function missionRuns(): CancelMissionRuns
+    {
+        return new CancelMissionRuns($this->runs(), $this->journal());
     }
 
     private function router(): SettingsModelRouter

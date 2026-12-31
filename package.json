@@ -7,6 +7,10 @@
 		"test": "node --test tests/js/*.test.mjs"
 	},
 	"devDependencies": {
+		"@mermaid-js/core": "13.0.0",
+		"@mermaid-js/diagram-flowchart": "13.0.0",
+		"@mermaid-js/mermaid-base": "13.0.0",
+		"@mermaid-js/shared": "13.0.0",
 		"esbuild": "^0.28.2"
 	},
 	"type": "module"
