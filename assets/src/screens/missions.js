@@ -346,7 +346,7 @@ function Undone( { undone, steps } ) {
 								label( step.step ),
 								step.why ??
 									__(
-										'some changes were made since and were left as they are.',
+										'some of what it did could not be put back and was left as it is. See what it did in the Journal.',
 										'adi-trainer'
 									)
 							) }
@@ -458,6 +458,7 @@ function Mission( { id, can, names } ) {
 								) }
 								{ mission.reason && <Failure>{ mission.reason }</Failure> }
 								<Meter
+									progress
 									share={ mission.done / mission.total }
 									label={ __( 'Steps done', 'adi-trainer' ) }
 								/>
@@ -470,7 +471,11 @@ function Mission( { id, can, names } ) {
 									) }
 								</p>
 								<Diagram
-									source={ diagramSource( mission.diagram, mission.steps ) }
+									source={ diagramSource(
+										mission.diagram,
+										mission.steps,
+										__( 'Your decision', 'adi-trainer' )
+									) }
 								/>
 							</Panel>
 							<Panel title={ __( 'Step by step', 'adi-trainer' ) }>

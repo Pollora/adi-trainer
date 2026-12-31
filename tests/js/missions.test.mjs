@@ -24,3 +24,14 @@ test( 'the diagram is coloured by where each step stands', () => {
 	assert.match( source, / {4}class s0 done\n {4}class s1 done\n {4}class s2 waiting\n$/ );
 	assert.doesNotMatch( source, /s3/ );
 } );
+
+test( 'a checkpoint of the diagram is named in words', () => {
+	const source = diagramSource(
+		'graph TD\n    s0["Write"]\n    s1{"review"}\n    s0 --> s1\n',
+		[ { status: 'done' }, { status: 'waiting' } ],
+		'Your decision'
+	);
+
+	assert.match( source, / {4}s1\{\{"Your decision"\}\}\n/ );
+	assert.match( source, / {4}s0\["Write"\]\n/ );
+} );

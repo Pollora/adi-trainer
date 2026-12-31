@@ -396,9 +396,10 @@ const tones = {
 
 /*
  * The diagram of a mission with each step coloured by where it stands: the node of
- * the n-th step is `s<n>`.
+ * the n-th step is `s<n>`. A checkpoint is named only by its id, so it takes the
+ * words given instead.
  */
-export function diagramSource( mermaid, steps ) {
+export function diagramSource( mermaid, steps, decision ) {
 	const used = new Set();
 	const lines = [];
 
@@ -412,7 +413,10 @@ export function diagramSource( mermaid, steps ) {
 	} );
 
 	return (
-		mermaid +
+		mermaid.replace(
+			/^( {4}s\d+)\{"[^"\n]*"\}$/gm,
+			( line, node ) => `${ node }{{"${ decision }"}}`
+		) +
 		[ ...used ]
 			.map( ( state ) => `    classDef ${ state } ${ tones[ state ] }\n` )
 			.join( '' ) +

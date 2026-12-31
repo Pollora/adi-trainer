@@ -57,15 +57,18 @@ export function Badge( { tone = 'quiet', children } ) {
 	return <span className={ `adit-badge adit-badge--${ tone }` }>{ children }</span>;
 }
 
-/** How much of a cap is taken; the words beside it say the same. */
-export function Meter( { share, near, label } ) {
+/**
+ * How much of a cap is taken, or of a job done with `progress`, where full is
+ * good; the words beside it say the same.
+ */
+export function Meter( { share, near, label, progress } ) {
 	if ( share === null ) {
 		return null;
 	}
 
 	let tone = near ? 'warn' : 'ok';
 
-	if ( share >= 1 ) {
+	if ( share >= 1 && ! progress ) {
 		tone = 'bad';
 	}
 
