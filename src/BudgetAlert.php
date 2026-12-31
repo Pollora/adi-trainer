@@ -58,7 +58,7 @@ final class BudgetAlert
             ),
             sprintf(
                 /* translators: 1: which budget, 2: amount spent, 3: the budget, 4: a URL. */
-                __("%2\$s of %3\$s has been spent this month on %1\$s. Once it is reached, the work it covers stops until next month.\n\nBudgets: %4\$s", 'adi-trainer'),
+                __("%2\$s of %3\$s has been spent this month on %1\$s. Once it is reached, the work it covers stops until next month, unless an agent is set to warn only or to move to a cheaper model.\n\nBudgets: %4\$s", 'adi-trainer'),
                 $budget,
                 $this->amount($spent),
                 $this->amount($cap),
