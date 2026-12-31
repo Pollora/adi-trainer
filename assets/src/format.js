@@ -431,3 +431,52 @@ export function diagramSource( mermaid, steps, decision ) {
 		lines.map( ( line ) => `${ line }\n` ).join( '' )
 	);
 }
+
+/**
+ * The declared datasets with what was measured on them, best model first: the
+ * higher score, then the cheaper one. A report whose dataset is no longer
+ * declared is still shown.
+ */
+export function evaluationGroups( { datasets, reports } ) {
+	const groups = new Map();
+	const group = ( { agent, label, dataset, cases } ) => {
+		const key = `${ agent }/${ dataset }`;
+
+		if ( ! groups.has( key ) ) {
+			groups.set( key, { key, agent, label, dataset, cases, reports: [] } );
+		}
+
+		return groups.get( key );
+	};
+
+	datasets.forEach( group );
+	reports.forEach( ( report ) => group( report ).reports.push( report ) );
+
+	return [ ...groups.values() ].map( ( one ) => ( {
+		...one,
+		// A model stopped half way was not measured on the same examples: last,
+		// however well it did on those it got.
+		reports: [ ...one.reports ].sort(
+			( a, b ) =>
+				( a.ran < a.cases ) - ( b.ran < b.cases ) ||
+				b.score - a.score ||
+				a.cost_micros - b.cost_micros
+		),
+	} ) );
+}
+
+/** A share as whole percents; null when there is nothing to share. */
+export function percent( part, of ) {
+	return of > 0 ? Math.round( ( part / of ) * 100 ) : null;
+}
+
+/** A time at work, short. */
+export function duration( seconds ) {
+	if ( seconds === null || seconds === undefined ) {
+		return '—';
+	}
+
+	return seconds < 60
+		? `${ seconds } s`
+		: `${ Math.floor( seconds / 60 ) } min ${ seconds % 60 } s`;
+}

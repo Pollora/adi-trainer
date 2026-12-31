@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Pollora\AdiTrainer;
 
+use Pollora\Adi\Adi;
+use Pollora\Adi\Application\ModelInsights;
 use Pollora\Adi\Infrastructure\Missions\MissionScheduler;
 use Pollora\Adi\Infrastructure\Missions\WordPressMissionWaker;
 use Pollora\Adi\Infrastructure\WordPress\AgentAccount;
 use Pollora\Adi\Infrastructure\WordPress\AgentSchema;
 use Pollora\Adi\Infrastructure\WordPress\Capabilities;
+use Pollora\Adi\Infrastructure\WordPress\EvalCommand;
 use Pollora\Adi\Infrastructure\WordPress\KillSwitchCommand;
 use Pollora\Adi\Infrastructure\WordPress\LedgerSchema;
 use Pollora\Adi\Infrastructure\WordPress\MissionSchema;
@@ -16,6 +19,8 @@ use Pollora\Adi\Infrastructure\WordPress\RestActions;
 use Pollora\Adi\Infrastructure\WordPress\RestApi;
 use Pollora\Adi\Infrastructure\WordPress\RestAuthoring;
 use Pollora\Adi\Infrastructure\WordPress\RestBudgets;
+use Pollora\Adi\Infrastructure\WordPress\RestEvaluations;
+use Pollora\Adi\Infrastructure\WordPress\RestInsights;
 use Pollora\Adi\Infrastructure\WordPress\RestKillSwitch;
 use Pollora\Adi\Infrastructure\WordPress\RestMissions;
 use Pollora\Adi\Infrastructure\WordPress\RestSiteSettings;
@@ -24,6 +29,7 @@ use Pollora\Adi\Infrastructure\WordPress\RunScheduler;
 use Pollora\Adi\Infrastructure\WordPress\RunSchema;
 use Pollora\Adi\Infrastructure\WordPress\Triggers;
 use Pollora\Adi\Infrastructure\WordPress\WpAbilityCatalog;
+use Pollora\Adi\Infrastructure\WordPress\WpdbRunFacts;
 
 /**
  * Makes adi run on the site: its tables, its rights, its background work and its
@@ -65,12 +71,15 @@ final class Plugin
         (new Admin(new Setup($runtime)))->register();
         (new Triggers($agents, $runtime->start(...)))->register();
         (new RunCommand($agents, $runtime->start(...)))->register();
+        (new EvalCommand($agents, Adi::evaluations(), $runtime->evaluate(...), $runtime->router(...)))->register();
         (new KillSwitchCommand($runtime->stopAgents(...), $runtime->killSwitch(...)))->register();
 
         // Built with the API: the stores and the retention are not needed before.
-        add_action('rest_api_init', static function () use ($runtime, $agents): void {
+        add_action('rest_api_init', static function () use ($runtime, $agents, $wpdb): void {
             (new RestApi($agents, $runtime->runs(), $runtime->journal(), $runtime->approvals(), $runtime->changesets(), redacted: $runtime->redacted(), budgets: $runtime->budgets(), killSwitch: $runtime->killSwitch(), fourEyes: $runtime->fourEyes(), conversations: $runtime->conversations(), preview: $runtime->preview(), alertPercent: static fn (): int => $runtime->effectiveBudgets()->alertPercent()))->register();
             (new RestBudgets($agents, $runtime->effectiveBudgets(...), $runtime->budgets(...), $runtime->changeBudgets(...), $runtime->models(...)))->register();
+            (new RestInsights($agents, static fn (): ModelInsights => new ModelInsights(new WpdbRunFacts($wpdb)), static fn (): array => $runtime->effectiveSettings()->tiers()))->register();
+            (new RestEvaluations($agents, Adi::evaluations(), $runtime->evaluationStore(...)))->register();
             (new RestAuthoring($agents, $runtime->authorAgents(...), $runtime->authoredAgents(...), static fn (): WpAbilityCatalog => new WpAbilityCatalog))->register();
             (new RestKillSwitch($agents, $runtime->stopAgents(...), $runtime->killSwitch(...)))->register();
             (new RestSiteSettings($agents, $runtime->effectiveSettings(...), $runtime->changeSiteSettings(...), $runtime->providers(...)))->register();

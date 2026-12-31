@@ -631,3 +631,74 @@
 .adit-failed {
 	display: block;
 }
+
+/* Evaluations */
+.adit-suggestions li {
+	display: flex;
+	gap: 12px;
+	align-items: baseline;
+}
+
+.adit-suggestions p {
+	margin: 0;
+}
+
+.adit-suggestions li + li {
+	margin-top: 10px;
+}
+
+.adit-hint,
+.adit-note {
+	color: var(--adit-ink-2);
+}
+
+.adit-note {
+	display: block;
+	font-size: 12px;
+}
+
+.adit-progress li {
+	display: grid;
+	grid-template-columns: minmax(120px, 220px) minmax(80px, 260px) auto;
+	gap: 12px;
+	align-items: center;
+}
+
+.adit-evaluation + .adit-evaluation {
+	margin-top: 22px;
+}
+
+.adit-evaluation h3 span {
+	margin-left: 10px;
+	color: var(--adit-ink-2);
+	font-weight: 400;
+	font-size: 13px;
+}
+
+.adit-scroll {
+	overflow-x: auto;
+}
+
+.adit-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.adit-table th,
+.adit-table td {
+	padding: 8px 12px 8px 0;
+	border-bottom: 1px solid var(--adit-line);
+	text-align: left;
+	vertical-align: top;
+}
+
+.adit-table th {
+	color: var(--adit-ink-2);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.adit-table .adit-meter {
+	width: 90px;
+	margin-top: 4px;
+}
