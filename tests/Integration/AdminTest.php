@@ -65,7 +65,7 @@ it('draws diagrams on the missions page only', function (): void {
     do_action('admin_enqueue_scripts', 'toplevel_page_adi-trainer');
     expect(wp_script_is('adi-trainer-diagram'))->toBeFalse();
 
-    do_action('admin_enqueue_scripts', 'adi-trainer_page_adi-trainer-missions');
+    do_action('admin_enqueue_scripts', get_plugin_page_hookname('adi-trainer-missions', 'adi-trainer'));
     expect(wp_script_is('adi-trainer-diagram'))->toBe(is_file(dirname(__DIR__, 2).'/build/index.asset.php'));
 });
 
