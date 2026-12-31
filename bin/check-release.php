@@ -17,7 +17,7 @@ if (! is_file($tree.'/vendor/autoload.php')) {
 
 $problems = [];
 
-foreach (['build/index.js', 'build/index.asset.php', 'LICENSE', 'adi-trainer.php', 'autoload.php'] as $required) {
+foreach (['build/index.js', 'build/index.asset.php', 'build/diagram.js', 'build/diagram.LICENSE.txt', 'LICENSE', 'adi-trainer.php', 'autoload.php'] as $required) {
     if (! is_file($tree.'/'.$required)) {
         $problems[] = "{$required} is missing";
     }

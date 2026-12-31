@@ -230,7 +230,12 @@ function Started( { list, pages, page, setPage } ) {
 }
 
 function Step( { step, mission, can, names, action, reload } ) {
-	const [ words, tone ] = stepStatuses()[ stepState( step ) ];
+	let [ words, tone ] = stepStatuses()[ stepState( step ) ];
+
+	if ( tone === 'warn' && ! can.approve ) {
+		words = __( 'Waiting for someone who may approve', 'adi-trainer' );
+	}
+
 	const decide = ( verb ) =>
 		action.run(
 			`/mission-runs/${ mission.id }/checkpoints/${ step.id }/${ verb }`,

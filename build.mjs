@@ -5,7 +5,7 @@
  */
 import * as esbuild from 'esbuild';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 
 const used = new Set( [ 'element' ] );
 
@@ -62,6 +62,10 @@ await esbuild.build( {
 	format: 'iife',
 	legalComments: 'inline',
 } );
+copyFileSync(
+	'node_modules/@mermaid-js/mermaid-base/LICENSE',
+	'build/diagram.LICENSE.txt'
+);
 
 const version = createHash( 'sha256' )
 	.update( readFileSync( 'build/index.js' ) )

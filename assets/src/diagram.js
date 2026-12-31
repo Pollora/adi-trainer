@@ -1,9 +1,9 @@
-/*
+/*!
  * Draws a diagram with Mermaid, for the Missions page only: a file of its own,
  * so that no other screen carries it.
  *
- * Mermaid is MIT licensed, Copyright (c) 2014 - 2026 Knut Sveidqvist:
- * https://github.com/mermaid-js/mermaid/blob/develop/LICENSE
+ * @license Mermaid, MIT, Copyright (c) 2014 - 2026 Knut Sveidqvist. The text of
+ * the licence is in build/diagram.LICENSE.txt.
  */
 import mermaid from '@mermaid-js/mermaid-base';
 import { flowchart } from '@mermaid-js/diagram-flowchart';

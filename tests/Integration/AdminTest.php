@@ -30,7 +30,7 @@ it('gives each screen its own page', function (): void {
     wp_set_current_user(userWithRole('administrator'));
     do_action('admin_menu');
 
-    expect(array_column($submenu['adi-trainer'], 1, 2))->toMatchArray(['adi-trainer' => 'adi_view', 'adi-trainer-agents' => 'adi_view', 'adi-trainer-task' => 'adi_run_tasks', 'adi-trainer-approvals' => 'adi_approve', 'adi-trainer-journal' => 'adi_view', 'adi-trainer-missions' => 'adi_view']);
+    expect(array_column($submenu['adi-trainer'], 1, 2))->toMatchArray(['adi-trainer' => 'adi_view', 'adi-trainer-agents' => 'adi_view', 'adi-trainer-task' => 'adi_run_tasks', 'adi-trainer-approvals' => 'adi_approve', 'adi-trainer-journal' => 'adi_view']);
 });
 
 it('loads its application on its page only', function (): void {
@@ -49,6 +49,24 @@ it('loads its application on its page only', function (): void {
     do_action('admin_enqueue_scripts', 'toplevel_page_adi-trainer');
     // The build is not there in every job: the page then says so, and loads nothing.
     expect(wp_script_is('adi-trainer'))->toBe(is_file(dirname(__DIR__, 2).'/build/index.asset.php'));
+});
+
+it('draws diagrams on the missions page only', function (): void {
+    global $menu, $submenu;
+
+    require_once ABSPATH.'wp-admin/includes/admin.php';
+    [$menu, $submenu] = [[], []];
+    wp_set_current_user(userWithRole('administrator'));
+    do_action('admin_menu');
+    set_current_screen('index');
+
+    expect(array_column($submenu['adi-trainer'], 1, 2))->toMatchArray(['adi-trainer-missions' => 'adi_view']);
+
+    do_action('admin_enqueue_scripts', 'toplevel_page_adi-trainer');
+    expect(wp_script_is('adi-trainer-diagram'))->toBeFalse();
+
+    do_action('admin_enqueue_scripts', 'adi-trainer_page_adi-trainer-missions');
+    expect(wp_script_is('adi-trainer-diagram'))->toBe(is_file(dirname(__DIR__, 2).'/build/index.asset.php'));
 });
 
 it('keeps the budgets page to who manages budgets', function (): void {
