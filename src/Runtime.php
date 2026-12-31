@@ -35,6 +35,7 @@ use Pollora\Adi\Application\UndoRun;
 use Pollora\Adi\Domain\Model\ModelRef;
 use Pollora\Adi\Domain\Port\RunJournal;
 use Pollora\Adi\Domain\Run\Retention;
+use Pollora\Adi\Domain\Tool\LinkPolicy;
 use Pollora\Adi\Infrastructure\Evaluation\NeuronAnswerChecker;
 use Pollora\Adi\Infrastructure\Evaluation\NoDispatch;
 use Pollora\Adi\Infrastructure\Missions\MissionWorkflow;
@@ -55,6 +56,7 @@ use Pollora\Adi\Infrastructure\WordPress\WpdbApprovalStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbAuthoredAgentStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetLedger;
 use Pollora\Adi\Infrastructure\WordPress\WpdbBudgetSettingsStore;
+use Pollora\Adi\Infrastructure\WordPress\WpdbCallRate;
 use Pollora\Adi\Infrastructure\WordPress\WpdbChangesetStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbConversationStore;
 use Pollora\Adi\Infrastructure\WordPress\WpdbEvaluationStore;
@@ -134,7 +136,19 @@ final readonly class Runtime
             $this->effectiveBudgets(),
             new WpdbKillSwitch($this->database),
             $this->approvals(),
+            links: $this->linkPolicy(),
+            rate: new WpdbCallRate($this->database),
         );
+    }
+
+    /**
+     * Where agents may link to: the site itself, and the domains saved in the settings.
+     */
+    public function linkPolicy(): LinkPolicy
+    {
+        $site = wp_parse_url(home_url(), PHP_URL_HOST);
+
+        return new LinkPolicy([...(is_string($site) ? [$site] : []), ...$this->effectiveSettings()->linkDomains()]);
     }
 
     public function evaluationStore(): WpdbEvaluationStore
@@ -195,7 +209,7 @@ final readonly class Runtime
     {
         $budgets = $this->effectiveBudgets();
 
-        return new WpdbBudgetLedger($this->database, $budgets->siteCap(), delegatedMonthly: $budgets->delegatedCap());
+        return new WpdbBudgetLedger($this->database, $budgets->siteCap(), delegatedMonthly: $budgets->delegatedCap(), alertPercent: $budgets->alertPercent());
     }
 
     /**

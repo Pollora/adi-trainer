@@ -226,6 +226,25 @@ export function delegatedChange( data, cap ) {
 }
 
 /**
+ * Domain names as typed, one a line; an address pasted whole gives its domain.
+ */
+export function domains( typed ) {
+	return [
+		...new Set(
+			typed
+				.split( /[\s,]+/ )
+				.map( ( entry ) =>
+					entry
+						.toLowerCase()
+						.replace( /^[a-z]+:\/\//, '' )
+						.replace( /[/:?#].*$/, '' )
+				)
+				.filter( Boolean )
+		),
+	];
+}
+
+/**
  * The price of a model as typed, ready to send; null while it cannot be sent: an
  * input or an output is missing or unreadable, or nothing changed.
  */

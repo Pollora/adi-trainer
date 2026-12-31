@@ -30,16 +30,24 @@ if (is_file(__DIR__.'/vendor/autoload.php')) {
     require_once __DIR__.'/vendor/autoload.php';
 }
 
-if (! class_exists(Plugin::class) || ! class_exists(Adi::class)) {
-    add_action('admin_notices', static function (): void {
-        printf(
-            '<div class="notice notice-error"><p>%s</p></div>',
-            esc_html__('AdiTrainer is missing its libraries: install the release archive, or require pollora/adi-trainer with Composer.', 'adi-trainer'),
-        );
-    });
-
-    return;
+// Another plugin may ship adi too: the newest copy serves both. No class of adi is
+// read before plugins_loaded, or the choice would be made already.
+if (is_file(__DIR__.'/vendor/pollora/adi/bootstrap.php')) {
+    require_once __DIR__.'/vendor/pollora/adi/bootstrap.php';
 }
 
-add_action('plugins_loaded', Plugin::boot(...));
-register_deactivation_hook(__FILE__, Plugin::deactivate(...));
+add_action('plugins_loaded', static function (): void {
+    if (! class_exists(Plugin::class) || ! class_exists(Adi::class)) {
+        add_action('admin_notices', static function (): void {
+            printf(
+                '<div class="notice notice-error"><p>%s</p></div>',
+                esc_html__('AdiTrainer is missing its libraries: install the release archive, or require pollora/adi-trainer with Composer.', 'adi-trainer'),
+            );
+        });
+
+        return;
+    }
+
+    Plugin::boot();
+});
+register_deactivation_hook(__FILE__, [Plugin::class, 'deactivate']);

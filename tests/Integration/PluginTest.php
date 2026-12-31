@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Pollora\Adi\Adi;
 use Pollora\Adi\Domain\Agent\Trigger;
+use Pollora\Adi\Domain\Money;
 use Pollora\Adi\Domain\Run\RunStatus;
 use Pollora\Adi\Infrastructure\WordPress\RunScheduler;
 use Pollora\AdiTrainer\Plugin;
@@ -90,4 +91,21 @@ it('offers its abilities to assistants and holds their budget', function (): voi
 
     $request->set_body_params(['delegated_monthly_micros' => null]);
     rest_do_request($request);
+});
+
+it('e-mails the administrator once a budget is nearly spent', function (): void {
+    $sent = [];
+    $catch = static function ($return, array $mail) use (&$sent): bool {
+        $sent[] = $mail;
+
+        return true;
+    };
+    add_filter('pre_wp_mail', $catch, 10, 2);
+
+    do_action('adi/budget/alert', 'agent', 'writer', Money::micros(8_000_000), Money::micros(10_000_000));
+    remove_filter('pre_wp_mail', $catch, 10);
+
+    expect($sent)->toHaveCount(1)
+        ->and($sent[0]['to'])->toBe([get_option('admin_email')])
+        ->and($sent[0]['message'])->toContain('8.00 of 10.00', 'writer', 'page=adi-trainer-budgets');
 });

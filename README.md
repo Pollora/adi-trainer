@@ -60,6 +60,14 @@ A month, or up to twelve: cost, jobs done, approval rate and time saved, by agen
 
 An assistant connected through [MCP Connector](https://github.com/Pollora/mcp-connector) can list the agents and missions, give them work, follow it and stop it, as the person it is connected as, who needs `adi_run_tasks`. It cannot approve anything. Publish the `adi/*` abilities in MCP Connector, and grant `adi:run` when connecting the assistant. **Budgets** holds that work to a monthly amount of its own, and the journal names it.
 
+## Calls per minute
+
+Models are called at most 30 times a minute for an agent and 60 for the site. A run waits for the next minute.
+
+## Budget alerts
+
+The first time in a month that the site, an agent or the work of outside assistants reaches the warning threshold of its budget, the site administrator gets an e-mail. The `adi_trainer/budget_alert/recipients` filter changes who; an empty list sends nothing.
+
 ## Settings
 
 The Budgets screen sets the monthly budget of the site, the warning level and the price of each model; what a filter sets wins and is shown as set in code. The screens take the colours of the admin colour scheme of each person.
@@ -101,6 +109,10 @@ Creating one takes `adi_manage_agents`. They use only the abilities a developer 
 Every write of such an agent waits for a person, and it never holds a right the person saving it lacks. Each can be exported as PHP; once in the code, the code version replaces it. Creating and editing are locked on a production site (`wp_get_environment_type()`); set `ADI_ADMIN_AUTHORING` to `true` or `false` to decide.
 
 Runs are carried in the background by WP-Cron, or by Action Scheduler when a plugin brings it.
+
+## Links
+
+What an agent writes, answer or content, loses the external links it was not given. Links to the site stay, and so do those to the domains listed under **Settings**; a link the run read, such as one already in the post being edited, stays too.
 
 ## Rights
 

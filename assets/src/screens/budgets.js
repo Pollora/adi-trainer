@@ -126,7 +126,7 @@ function Site( { data, reload } ) {
 					max={ 100 }
 					label={ __( 'Warn from (% of a budget)', 'adi-trainer' ) }
 					help={ __(
-						'Shown on these screens. Nothing is sent by e-mail yet.',
+						'Shown on these screens, and e-mailed once a month to the address of the site administrator.',
 						'adi-trainer'
 					) }
 					value={ alert }
