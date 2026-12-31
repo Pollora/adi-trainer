@@ -170,6 +170,11 @@ export function Run( { id, can } ) {
 									).toLocaleString() } · ${ data.trigger.type } ${
 										data.trigger.name
 									} · ${ money( data.cost_micros ) }` }
+									{ data.delegated &&
+										` · ${ __(
+											'asked by an outside assistant',
+											'adi-trainer'
+										) }` }
 								</p>
 								{ data.reason && <Text>{ data.reason }</Text> }
 								{ data.inputs !== undefined && (

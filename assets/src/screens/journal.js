@@ -8,7 +8,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { useRead } from '../api';
 import { money, runsQuery } from '../format';
 import { statuses } from '../labels';
-import { Answered, Empty, Panel } from '../parts';
+import { Answered, Badge, Empty, Panel } from '../parts';
 import { Run } from './run';
 
 /** The run named after the #, so that a run has an address. */
@@ -125,7 +125,20 @@ export function Journal( { can } ) {
 														).toLocaleString() }
 													</a>
 												</td>
-												<td>{ run.agent }</td>
+												<td>
+													{ run.agent }
+													{ run.delegated && (
+														<>
+															<br />
+															<Badge>
+																{ __(
+																	'Outside assistant',
+																	'adi-trainer'
+																) }
+															</Badge>
+														</>
+													) }
+												</td>
 												<td>
 													{ statuses()[ run.status ] }
 													{ run.dry_run &&

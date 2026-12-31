@@ -8,6 +8,7 @@ use Pollora\Adi\Adi;
 use Pollora\Adi\Application\ModelInsights;
 use Pollora\Adi\Infrastructure\Missions\MissionScheduler;
 use Pollora\Adi\Infrastructure\Missions\WordPressMissionWaker;
+use Pollora\Adi\Infrastructure\WordPress\AdiAbilities;
 use Pollora\Adi\Infrastructure\WordPress\AgentAccount;
 use Pollora\Adi\Infrastructure\WordPress\AgentSchema;
 use Pollora\Adi\Infrastructure\WordPress\Capabilities;
@@ -75,6 +76,9 @@ final class Plugin
         (new RunCommand($agents, $runtime->start(...)))->register();
         (new EvalCommand($agents, Adi::evaluations(), $runtime->evaluate(...), $runtime->router(...)))->register();
         (new KillSwitchCommand($runtime->stopAgents(...), $runtime->killSwitch(...)))->register();
+
+        // What an assistant connected to the site may ask. MCP Connector publishes it.
+        (new AdiAbilities($agents, $runtime->missions(), $runtime->runs(), $runtime->missionStore(), $runtime->conversations(), $runtime->changesets(), $runtime->start(...), $runtime->startMission(...), $runtime->cancel(...), $runtime->decideMission(...), $runtime->redacted()))->register();
 
         // Built with the API: the stores and the retention are not needed before.
         add_action('rest_api_init', static function () use ($runtime, $agents, $wpdb): void {

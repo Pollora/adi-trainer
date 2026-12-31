@@ -214,6 +214,18 @@ export function siteChanges( data, cap, alert ) {
 }
 
 /**
+ * What to send for the budget of outside assistants; null while the amount cannot be
+ * read or changes nothing.
+ */
+export function delegatedChange( data, cap ) {
+	const typed = micros( cap );
+
+	return typed === undefined || typed === data.delegated.cap_micros
+		? null
+		: { delegated_monthly_micros: typed };
+}
+
+/**
  * The price of a model as typed, ready to send; null while it cannot be sent: an
  * input or an output is missing or unreadable, or nothing changed.
  */

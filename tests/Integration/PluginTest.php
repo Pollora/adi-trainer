@@ -79,3 +79,15 @@ it('leaves nothing planned once deactivated', function (): void {
     expect(wp_next_scheduled(RunScheduler::SWEEP_HOOK))->toBeFalse()
         ->and(wp_next_scheduled(RunScheduler::PURGE_HOOK))->toBeFalse();
 });
+
+it('offers its abilities to assistants and holds their budget', function (): void {
+    wp_set_current_user(userWithRole('administrator'));
+    $request = new WP_REST_Request('POST', '/adi/v1/budgets');
+    $request->set_body_params(['delegated_monthly_micros' => 2000000]);
+
+    expect(array_keys(wp_get_abilities()))->toContain('adi/list-agents', 'adi/run-agent', 'adi/start-mission', 'adi/get-run', 'adi/cancel-run')
+        ->and(rest_do_request($request)->get_data()['delegated']['cap_micros'])->toBe(2000000);
+
+    $request->set_body_params(['delegated_monthly_micros' => null]);
+    rest_do_request($request);
+});

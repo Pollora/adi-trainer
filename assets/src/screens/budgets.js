@@ -2,7 +2,13 @@ import { Button, TextControl } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
-import { budgetUse, money, priceChange, siteChanges } from '../format';
+import {
+	budgetUse,
+	delegatedChange,
+	money,
+	priceChange,
+	siteChanges,
+} from '../format';
 import { Answered, Badge, Empty, Failure, Meter, Panel } from '../parts';
 
 const amount = ( value ) => ( value === null ? '' : String( value / 1e6 ) );
@@ -134,6 +140,51 @@ function Site( { data, reload } ) {
 							busy || ! changes || Object.keys( changes ).length === 0
 						}
 						onClick={ () => save( changes ) }
+					>
+						{ __( 'Save', 'adi-trainer' ) }
+					</Button>
+				</div>
+			</div>
+		</Panel>
+	);
+}
+
+function Delegated( { data, reload } ) {
+	const [ cap, setCap ] = useState( () => amount( data.delegated.cap_micros ) );
+	const { busy, error, save } = useSave( reload );
+	const change = delegatedChange( data, cap );
+
+	return (
+		<Panel
+			title={ __( 'Work asked by outside assistants', 'adi-trainer' ) }
+			intro={ sprintf(
+				/* translators: %s: an amount. */
+				__(
+					'What an assistant connected to the site, such as Claude through MCP Connector, asks agents to do. It counts in the budgets above, and can be held to a smaller one of its own. Spent this month: %s.',
+					'adi-trainer'
+				),
+				money( data.delegated.spent_micros )
+			) }
+		>
+			{ error && <Failure>{ error }</Failure> }
+			<div className="adit-form">
+				<TextControl
+					__next40pxDefaultSize
+					__nextHasNoMarginBottom
+					label={ __( 'Budget of a month for them', 'adi-trainer' ) }
+					help={ __(
+						'Leave empty for no limit of their own; 0 refuses them any spending.',
+						'adi-trainer'
+					) }
+					value={ cap }
+					onChange={ setCap }
+				/>
+				<div>
+					<Button
+						variant="primary"
+						isBusy={ busy }
+						disabled={ busy || ! change }
+						onClick={ () => save( change ) }
 					>
 						{ __( 'Save', 'adi-trainer' ) }
 					</Button>
@@ -393,6 +444,13 @@ export function Budgets() {
 							data={ data }
 							reload={ reload }
 						/>
+						{ data.delegated && (
+							<Delegated
+								key={ `delegated-${ data.delegated.cap_micros }` }
+								data={ data }
+								reload={ reload }
+							/>
+						) }
 						<Prices data={ data } reload={ reload } />
 						<Agents data={ data } />
 						<div className="adit-toast" role="status">
