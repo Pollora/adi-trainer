@@ -57,6 +57,16 @@ foreach ($files as $file) {
     }
 }
 
+// The prefixer also renames a string that reads as a global helper it prefixes: code that
+// meant the word, such as the property of an enum, then asks for something else.
+foreach (['vendor/pollora/adi/src', 'src'] as $ours) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tree.'/'.$ours, FilesystemIterator::SKIP_DOTS)) as $file) {
+        if (preg_match('/([\'"])polloraaditrainer_\w+\1/', (string) file_get_contents($file->getPathname())) === 1) {
+            $problems[] = substr($file->getPathname(), strlen($tree) + 1).' has a string the prefixer rewrote';
+        }
+    }
+}
+
 // Every class of adi outside its WordPress adapters and test doubles loads with the prefixed libraries.
 require $tree.'/vendor/autoload.php';
 require $tree.'/autoload.php';
