@@ -170,3 +170,21 @@ it('answers what the evaluations page reads, to who may view', function (string 
     wp_set_current_user(userWithRole('administrator'));
     expect(rest_do_request(new WP_REST_Request('GET', $route))->get_status())->toBe(200);
 })->with(['/adi/v1/insights', '/adi/v1/evaluations']);
+
+it('gives the usage page to who may view, and its route a file to who may', function (): void {
+    global $menu, $submenu;
+
+    require_once ABSPATH.'wp-admin/includes/plugin.php';
+    [$menu, $submenu] = [[], []];
+    wp_set_current_user(userWithRole('administrator'));
+    do_action('admin_menu');
+    $csv = new WP_REST_Request('GET', '/adi/v1/usage');
+    $csv->set_query_params(['format' => 'csv']);
+
+    expect(array_column($submenu['adi-trainer'], 1, 2)['adi-trainer-usage'])->toBe('adi_view')
+        ->and(rest_do_request($csv)->get_data())->toStartWith('month,agent,');
+
+    wp_set_current_user(userWithRole('subscriber'));
+
+    expect(rest_do_request($csv)->get_status())->toBe(403);
+});

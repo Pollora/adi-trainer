@@ -23,6 +23,7 @@ The WordPress admin for [pollora/adi](https://github.com/Pollora/adi): assign ta
 | Budgets | Envelopes, consumption, alert thresholds, price overrides |
 | Settings | Models of each level, providers per kind of data, retention, emergency stop |
 | Evaluations | Quality and cost per model, routing suggestions |
+| Usage | Monthly cost and benefit per agent and mission, CSV export |
 
 ## Install
 
@@ -50,6 +51,10 @@ The screen also shows the last results of the reference cases a developer declar
 ```bash
 wp adi eval alt-writer --models=anthropic/claude-haiku-4-5,anthropic/claude-sonnet-4-6 --max-cost=1 --user=editor
 ```
+
+### Usage
+
+A month, or up to twelve: cost, jobs done, approval rate and time saved, by agent, mission and month. The same rows download as CSV, and `GET /wp-json/adi/v1/usage` serves them to another tool with an application password of someone holding `adi_view`. Time saved appears once a developer declares it: `Adi::agent('alt-writer')->timeSaved(5)`.
 
 ## Settings
 
