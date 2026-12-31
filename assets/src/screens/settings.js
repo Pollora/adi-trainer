@@ -3,6 +3,7 @@ import {
 	CheckboxControl,
 	Modal,
 	SelectControl,
+	TextareaControl,
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
@@ -10,6 +11,7 @@ import { useEffect, useMemo, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { post, useRead } from '../api';
 import {
+	domains,
 	erasesMore,
 	modelOptions,
 	retentionChange,
@@ -378,6 +380,44 @@ function Retention( { retention, save, busy } ) {
 	);
 }
 
+function Links( { saved, save, busy } ) {
+	const [ typed, setTyped ] = useState( () => saved.join( '\n' ) );
+	const next = domains( typed );
+
+	return (
+		<Panel
+			title={ __( 'Where agents may link to', 'adi-trainer' ) }
+			intro={ __(
+				'A link can carry data out. What an agent writes loses the links it was not given, except those to your site and to the domains listed here.',
+				'adi-trainer'
+			) }
+		>
+			<div className="adit-form">
+				<TextareaControl
+					__nextHasNoMarginBottom
+					label={ __( 'Other allowed domains', 'adi-trainer' ) }
+					help={ __(
+						'One a line, such as example.com. Its subdomains are allowed too.',
+						'adi-trainer'
+					) }
+					value={ typed }
+					onChange={ setTyped }
+				/>
+				<div>
+					<Button
+						variant="primary"
+						isBusy={ busy }
+						disabled={ busy || next.join() === saved.join() }
+						onClick={ () => save( { link_domains: next } ) }
+					>
+						{ __( 'Save', 'adi-trainer' ) }
+					</Button>
+				</div>
+			</div>
+		</Panel>
+	);
+}
+
 function Choices( { can } ) {
 	const settings = useRead( '/settings' );
 	/* Only who sees the prices can be told that one is missing. */
@@ -450,6 +490,12 @@ function Choices( { can } ) {
 								busy={ busy }
 							/>
 							<Kinds data={ data } save={ save } busy={ busy } />
+							<Links
+								key={ `links-${ data.link_domains.join() }` }
+								saved={ data.link_domains }
+								save={ save }
+								busy={ busy }
+							/>
 							<Retention
 								key={ JSON.stringify( data.retention ) }
 								retention={ data.retention }

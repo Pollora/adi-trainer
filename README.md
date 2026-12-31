@@ -106,6 +106,10 @@ Every write of such an agent waits for a person, and it never holds a right the 
 
 Runs are carried in the background by WP-Cron, or by Action Scheduler when a plugin brings it.
 
+## Links
+
+What an agent writes, answer or content, loses the external links it was not given. Links to the site stay, and so do those to the domains listed under **Settings**; a link the run read, such as one already in the post being edited, stays too.
+
 ## Rights
 
 Dedicated capabilities (`adi_view`, `adi_run_tasks`, `adi_approve`, `adi_manage_agents`, `adi_manage_budgets`, `adi_kill_switch`) separate who configures agents from who approves their changes. A four-eyes option forbids approving a task you started yourself.

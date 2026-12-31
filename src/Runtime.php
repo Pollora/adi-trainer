@@ -35,6 +35,7 @@ use Pollora\Adi\Application\UndoRun;
 use Pollora\Adi\Domain\Model\ModelRef;
 use Pollora\Adi\Domain\Port\RunJournal;
 use Pollora\Adi\Domain\Run\Retention;
+use Pollora\Adi\Domain\Tool\LinkPolicy;
 use Pollora\Adi\Infrastructure\Evaluation\NeuronAnswerChecker;
 use Pollora\Adi\Infrastructure\Evaluation\NoDispatch;
 use Pollora\Adi\Infrastructure\Missions\MissionWorkflow;
@@ -134,7 +135,18 @@ final readonly class Runtime
             $this->effectiveBudgets(),
             new WpdbKillSwitch($this->database),
             $this->approvals(),
+            links: $this->linkPolicy(),
         );
+    }
+
+    /**
+     * Where agents may link to: the site itself, and the domains saved in the settings.
+     */
+    public function linkPolicy(): LinkPolicy
+    {
+        $site = wp_parse_url(home_url(), PHP_URL_HOST);
+
+        return new LinkPolicy([...(is_string($site) ? [$site] : []), ...$this->effectiveSettings()->linkDomains()]);
     }
 
     public function evaluationStore(): WpdbEvaluationStore
