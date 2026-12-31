@@ -702,3 +702,11 @@
 	width: 90px;
 	margin-top: 4px;
 }
+
+/* Usage */
+.adit-period {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	align-items: flex-end;
+}

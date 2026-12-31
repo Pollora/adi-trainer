@@ -41,6 +41,7 @@ final class Admin
         $this->page('missions', __('Missions', 'adi-trainer'), Capability::View);
         $this->page('approvals', __('Approvals', 'adi-trainer'), Capability::Approve);
         $this->page('journal', __('Journal', 'adi-trainer'), Capability::View);
+        $this->page('usage', __('Usage', 'adi-trainer'), Capability::View);
         $this->page('evaluations', __('Evaluations', 'adi-trainer'), Capability::View);
         $this->page('budgets', __('Budgets', 'adi-trainer'), Capability::ManageBudgets);
         $this->page('settings', __('Settings', 'adi-trainer'), Capability::ManageAgents);

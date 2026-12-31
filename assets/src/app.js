@@ -9,6 +9,7 @@ import { Journal } from './screens/journal';
 import { Missions } from './screens/missions';
 import { Settings } from './screens/settings';
 import { Task } from './screens/task';
+import { Usage } from './screens/usage';
 
 const screens = {
 	dashboard: Dashboard,
@@ -17,6 +18,7 @@ const screens = {
 	missions: Missions,
 	approvals: Approvals,
 	journal: Journal,
+	usage: Usage,
 	evaluations: Evaluations,
 	budgets: Budgets,
 	settings: Settings,
@@ -46,6 +48,10 @@ const purposes = () => ( {
 	),
 	journal: __(
 		'Everything your agents did, what it cost, and how to undo it.',
+		'adi-trainer'
+	),
+	usage: __(
+		'What your agents did and cost, month by month, to report it or take it elsewhere.',
 		'adi-trainer'
 	),
 	evaluations: __(

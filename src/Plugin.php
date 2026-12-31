@@ -24,12 +24,14 @@ use Pollora\Adi\Infrastructure\WordPress\RestInsights;
 use Pollora\Adi\Infrastructure\WordPress\RestKillSwitch;
 use Pollora\Adi\Infrastructure\WordPress\RestMissions;
 use Pollora\Adi\Infrastructure\WordPress\RestSiteSettings;
+use Pollora\Adi\Infrastructure\WordPress\RestUsage;
 use Pollora\Adi\Infrastructure\WordPress\RunCommand;
 use Pollora\Adi\Infrastructure\WordPress\RunScheduler;
 use Pollora\Adi\Infrastructure\WordPress\RunSchema;
 use Pollora\Adi\Infrastructure\WordPress\Triggers;
 use Pollora\Adi\Infrastructure\WordPress\WpAbilityCatalog;
 use Pollora\Adi\Infrastructure\WordPress\WpdbRunFacts;
+use Pollora\Adi\Infrastructure\WordPress\WpdbUsageReader;
 
 /**
  * Makes adi run on the site: its tables, its rights, its background work and its
@@ -79,6 +81,7 @@ final class Plugin
             (new RestApi($agents, $runtime->runs(), $runtime->journal(), $runtime->approvals(), $runtime->changesets(), redacted: $runtime->redacted(), budgets: $runtime->budgets(), killSwitch: $runtime->killSwitch(), fourEyes: $runtime->fourEyes(), conversations: $runtime->conversations(), preview: $runtime->preview(), alertPercent: static fn (): int => $runtime->effectiveBudgets()->alertPercent()))->register();
             (new RestBudgets($agents, $runtime->effectiveBudgets(...), $runtime->budgets(...), $runtime->changeBudgets(...), $runtime->models(...)))->register();
             (new RestInsights($agents, static fn (): ModelInsights => new ModelInsights(new WpdbRunFacts($wpdb)), static fn (): array => $runtime->effectiveSettings()->tiers()))->register();
+            (new RestUsage($agents, $runtime->missions(), static fn (): WpdbUsageReader => new WpdbUsageReader($wpdb)))->register();
             (new RestEvaluations($agents, Adi::evaluations(), $runtime->evaluationStore(...)))->register();
             (new RestAuthoring($agents, $runtime->authorAgents(...), $runtime->authoredAgents(...), static fn (): WpAbilityCatalog => new WpAbilityCatalog))->register();
             (new RestKillSwitch($agents, $runtime->stopAgents(...), $runtime->killSwitch(...)))->register();

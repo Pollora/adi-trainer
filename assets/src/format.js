@@ -480,3 +480,66 @@ export function duration( seconds ) {
 		? `${ seconds } s`
 		: `${ Math.floor( seconds / 60 ) } min ${ seconds % 60 } s`;
 }
+
+/** The last months, newest first, as `YYYY-MM` where the browser is. */
+export function lastMonths( count, now = new Date() ) {
+	return Array.from( { length: count }, ( unused, back ) => {
+		const month = new Date( now.getFullYear(), now.getMonth() - back, 1 );
+
+		return `${ month.getFullYear() }-${ String( month.getMonth() + 1 ).padStart( 2, '0' ) }`;
+	} );
+}
+
+const counted = [ 'runs', 'completed', 'failed', 'finished', 'decisions', 'approved', 'cost_micros', 'test_cost_micros' ];
+
+/**
+ * Usage rows added up by what `key` says of them; a null key leaves a row out.
+ * Time saved stays null while no agent of the group declares one.
+ */
+export function usageBy( rows, key ) {
+	const groups = new Map();
+
+	for ( const row of rows ) {
+		const name = key( row );
+
+		if ( name === null || name === undefined ) {
+			continue;
+		}
+
+		const group = groups.get( name ) ?? {
+			...Object.fromEntries( counted.map( ( field ) => [ field, 0 ] ) ),
+			key: name,
+			saved_minutes: null,
+			row,
+		};
+
+		counted.forEach( ( field ) => ( group[ field ] += row[ field ] ) );
+
+		if ( row.saved_minutes !== null ) {
+			group.saved_minutes = ( group.saved_minutes ?? 0 ) + row.saved_minutes;
+		}
+
+		groups.set( name, group );
+	}
+
+	return [ ...groups.values() ].sort(
+		( a, b ) => b.cost_micros - a.cost_micros
+	);
+}
+
+/** Minutes as a person says them: 45 min, 2 h, 2 h 05. */
+export function hours( minutes ) {
+	if ( minutes === null || minutes === undefined ) {
+		return '—';
+	}
+
+	if ( minutes < 60 ) {
+		return `${ minutes } min`;
+	}
+
+	const rest = minutes % 60;
+
+	return rest === 0
+		? `${ Math.floor( minutes / 60 ) } h`
+		: `${ Math.floor( minutes / 60 ) } h ${ String( rest ).padStart( 2, '0' ) }`;
+}
